@@ -1,0 +1,9 @@
+{
+  "name": "homereel",
+  "version": "1.0.0",
+  "description": "Home video library with a web player, video wall, and phone and TV app. Runs on your own computer, on your own network.",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server/index.cjs", "test": "node test/smoke.cjs" }
+}

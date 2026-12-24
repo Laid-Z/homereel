@@ -1,0 +1,17 @@
+# your library, covers, approved devices and settings
+/data/
+# the app you build and, above all, its signing key
+/android/signing/
+/android/build/
+/android/homereel.json
+*.apk
+*.keystore
+*.jks
+# ffmpeg, if you put a copy here
+/bin/
+/test/tmp/
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

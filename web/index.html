@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeReel</title>
+<script src="/lang.js"></script>
+<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141820">
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#141820;--line:#303843;--link:#7db4ff;--text:#e8e8e8;--muted:#98a3b0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+button,input,select{font:inherit}
+.tag{border:1px solid #3a4a5e;border-radius:7px;background:#1c2635;color:#b7d3f5;padding:5px 11px;cursor:pointer}
+.tag:hover{filter:brightness(1.15)}.tag.active{background:#2a6db0;border-color:#5f9fe0;color:#fff}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;padding:0 14px;min-height:56px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header a.home{display:flex;align-items:center;gap:9px;margin-right:8px;color:#eaf2fb;font-weight:700;text-decoration:none}
+header a.home img{width:30px;height:30px}
+header nav{display:flex}header nav a{padding:16px 11px 14px;border-bottom:2px solid transparent;color:#a9c8ee;text-decoration:none}
+header nav a.active{color:#fff;border-color:#65a2ff}
+#q{margin-left:auto;background:#0f141b;color:var(--text);border:1px solid #3d526b;border-radius:17px;padding:7px 13px;flex:1 1 130px;max-width:260px;min-width:0}
+#q:focus{outline:none;border-color:#65a2ff}
+main{max-width:1520px;margin:0 auto;padding:16px 20px 90px}
+.bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}.bar .sum{color:var(--muted);margin-right:auto}
+.bar select{background:#1c2635;color:var(--text);border:1px solid #3a4a5e;border-radius:7px;padding:5px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.movie{min-width:0;background:#101318;border:1px solid #29303a;border-radius:9px;overflow:hidden}
+.cover{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(140deg,#22364a,#111820)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#07090c}
+.cover small{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:4px;background:#000b;color:#fff;font-size:12px}
+.cover i{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:#2a6db0;color:#fff;font-size:12px;font-style:normal}
+.info{padding:9px 10px 11px}.info h3{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info h3 a{color:var(--link);text-decoration:none}.meta{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:5px;margin-top:8px}.acts button{flex:1 1 auto;min-width:0;padding:6px 4px;font-size:12.5px;white-space:nowrap}
+.go{background:#1d5b4f!important;border-color:#438c7b!important;color:#e4fff6!important}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.names a{display:flex;justify-content:space-between;gap:10px;padding:13px 14px;background:#101318;border:1px solid #29303a;border-radius:9px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}.names a:hover{border-color:#5f9fe0}.names small{color:var(--muted)}
+.detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:20px}.detail .cover{border-radius:9px;overflow:hidden}
+.detail h1{margin:0 0 6px;font-size:1.45rem;overflow-wrap:anywhere}.detail dl{display:grid;grid-template-columns:5em 1fr;gap:9px;margin:14px 0}.detail dt{color:var(--muted)}.detail dd{margin:0;overflow-wrap:anywhere;display:flex;gap:6px;flex-wrap:wrap}
+.detail dd a{color:var(--link)}.detail .acts{flex-wrap:wrap}.detail .acts button{flex:0 1 auto;padding:8px 13px;font-size:14px}
+.empty{padding:50px 10px;text-align:center;color:var(--muted)}.empty h2{color:var(--text)}
+#more{display:block;margin:20px auto}
+dialog{color:var(--text)}dialog.box{width:min(94vw,620px);max-height:90vh;padding:18px 20px;border:1px solid #47617e;border-radius:12px;background:var(--panel)}dialog.box::backdrop{background:#000b}
+.box h2{margin:0 0 10px;font-size:1.15rem}.box label{display:block;margin:10px 0;color:var(--muted)}.box input[type=text]{width:100%;margin-top:4px;padding:8px 10px;background:#0d1116;color:var(--text);border:1px solid #3c4854;border-radius:7px}
+.row{display:flex;gap:8px;align-items:center}.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row input{flex:1;min-width:0}
+#folderList .row{padding:7px 0;border-bottom:1px solid #29323c}
+#picker{margin-top:10px;border:1px solid #3c4854;border-radius:8px;padding:8px}#pickerList{max-height:38vh;overflow:auto;margin:6px 0}#pickerList button{display:block;width:100%;text-align:left;padding:6px 8px;border:0;background:none;color:var(--text);cursor:pointer}#pickerList button:hover{background:#223046}
+#scanBox progress{width:100%;accent-color:#3d9be0}#scanNotes{max-height:130px;overflow:auto;color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.err{color:#ff9c8a}
+@media(max-width:700px){header{padding:0 8px}header nav{flex:1 1 calc(100% - 38px);overflow-x:auto}header nav a{padding:12px 7px;white-space:nowrap}header a.home{margin-right:0}header a.home span{display:none}#q{order:9;flex:1 1 60%;max-width:none;margin:0 0 8px}header [data-lang]{order:10;margin-bottom:8px}main{padding:12px 10px 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.detail{grid-template-columns:minmax(0,1fr)}.info{padding:7px 7px 9px}.bar select{max-width:46vw}}
+#browserPlayer{width:min(94vw,1080px);max-height:92vh;border:1px solid #47617e;background:#131820;color:var(--text)}
+#browserPlayer::backdrop{background:#000b}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+#localVideo{display:block;width:100%;max-height:70vh;background:#090a0c}
+#vrCanvas{display:block;width:100%;height:70vh;background:#000;cursor:grab;touch-action:none}
+#vrCanvas:active{cursor:grabbing}
+#browserPlayer.vr #localVideo{display:none}
+#pbThumbCanvas{display:block;width:100%;height:100%}
+#localVideo{cursor:pointer}
+#playerBar{display:flex;align-items:center;gap:10px;padding:8px 4px 2px;user-select:none}
+.pb-btn:disabled{opacity:.35;cursor:default}
+.pb-btn{background:none;border:1px solid #47617e;color:var(--text);border-radius:6px;min-width:36px;height:30px;cursor:pointer;font-size:15px}
+#pbTime{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;color:#c9d6e6}
+#pbSeek{position:relative;flex:1;height:8px;background:#2a3442;border-radius:4px;cursor:pointer}
+#pbSeek:hover{height:10px}
+#pbBuf{position:absolute;inset:0 auto 0 0;background:#3d4c60;border-radius:4px;width:0}
+#pbFill{position:absolute;inset:0 auto 0 0;background:#4fb39b;border-radius:4px;width:0}
+#pbKnob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#e4fff6;left:0}
+#pbHover{position:absolute;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:2}
+#pbThumbBox{width:192px;height:108px;overflow:hidden;border:2px solid #e4fff6;border-radius:6px;background:#000;position:relative}
+#pbHoverTime{margin-top:4px;background:#000c;color:#fff;font-size:12px;padding:1px 6px;border-radius:4px}
+#pbVol{width:90px}
+#pbKeys{margin:4px 4px 0;font-size:12px}
+/* Fullscreen goes on #playerStage: Chrome refuses requestFullscreen() on a modal <dialog> (it is already in the top layer). */
+#playerStage:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;border:0;padding:0;margin:0;box-sizing:border-box;background:#000;position:relative;overflow:hidden}
+#playerStage:fullscreen .player-head,#playerStage:fullscreen #pbKeys,#playerStage:fullscreen #videoError{display:none}
+#playerStage:fullscreen #localVideo,#playerStage:fullscreen #vrCanvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:#000;object-fit:contain}
+#playerStage:fullscreen #playerBar{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:18px 16px 12px;background:linear-gradient(transparent,#000d);opacity:0;transition:opacity .25s}
+#playerStage:fullscreen.bar-on #playerBar,#playerStage:fullscreen #playerBar:hover{opacity:1}
+#playerStage:fullscreen:not(.bar-on){cursor:none}
+/* Touch: the seek bar is dragged, not scrolled, and has a bigger target; the picture takes swipe gestures. */
+#pbSeek,#localVideo{touch-action:none}
+@media (pointer:coarse){#pbSeek{height:12px}#pbSeek::before{content:'';position:absolute;left:0;right:0;top:-16px;bottom:-16px}#pbKnob{width:22px;height:22px;margin:-11px 0 0 -11px}}
+/* narrow (phone upright): seek bar on its own full-width line, all buttons on one line below it; volume by swiping */
+@media (max-width:600px){#playerBar{flex-wrap:wrap;row-gap:14px;padding-top:12px}#pbSeek{order:-1;flex:1 0 100%}#pbTime{margin-right:auto}
+.remote #pbVol{display:none}
+#playerStage .player-head{flex-direction:column;align-items:stretch;gap:8px}#playerTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#playerStage .player-tools{flex-wrap:nowrap;gap:5px}#playerStage .player-tools .tag{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:12px}}
+#gestureTip{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;padding:10px 18px;border-radius:10px;background:#000b;color:#fff;font:600 18px/1.3 system-ui;pointer-events:none;white-space:nowrap}
+/* Cast to TV: remote bar and TV chooser */
+#castBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 20px));box-sizing:border-box;padding:8px 12px 10px;background:#141c28f2;border:1px solid #3d526b;border-radius:12px;color:#e8e8e8;font-size:14px;box-shadow:0 6px 24px #0008}
+#castBar[hidden]{display:none}
+#castBar .cb-top{display:flex;align-items:center;gap:8px}
+#castBar .ct{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#castBar .cb-title{cursor:pointer;text-decoration:underline dotted #6f8aa8;text-underline-offset:3px}
+#castBar small{color:#9fb0c3;margin-left:6px}
+#castBar .cb-seek{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:12px;color:#b9c7d6;font-variant-numeric:tabular-nums}
+#castBar .cb-range{flex:1;min-width:0;height:22px;margin:0;accent-color:#3d9be0;cursor:pointer;touch-action:none}
+#castBar .cb-btns{display:flex;gap:8px}
+#castBar .cb-btns button{min-width:0;padding:0 2px;white-space:nowrap}
+#castBar .cb-tiles{display:flex;gap:4px;margin-top:6px}#castBar .cb-tiles[hidden],#castBar button[hidden]{display:none}
+#castBar .cb-tiles button{flex:1;min-width:0;padding:0;height:30px}
+#castBar .cb-tiles button.on{background:#2f6fa8;border-color:#7fbdf0;color:#fff}
+#castBar .cb-btns button{flex:1}
+#castBar button{min-width:40px;height:34px;border:1px solid #47617e;border-radius:8px;background:#1c2635;color:#e8e8e8;font-size:14px;cursor:pointer}
+#castBar .cb-x{flex:none;min-width:30px;height:28px;border:0;background:none;color:#9fb0c3;font-size:18px}
+@media (pointer:coarse){#castBar .cb-range{height:30px}#castBar button{height:40px}}
+#castMenu{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:#000a}
+#castMenu div{background:#141820;border:1px solid #3d526b;border-radius:12px;padding:16px;min-width:240px}
+#castMenu button{display:block;width:100%;margin-top:8px;padding:10px;font-size:15px;border-radius:8px;border:1px solid #47617e;background:#1c2635;color:#e8e8e8;cursor:pointer}
+#castToast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:62;padding:8px 14px;border-radius:8px;background:#000d;color:#fff;font-size:14px;max-width:90vw;text-align:center}
+#sideDiag{position:absolute;left:12px;top:10px;z-index:9;padding:4px 8px;border-radius:4px;background:#000b;color:#7fd1ff;font:13px/1.4 system-ui;pointer-events:none}
+#multiFloat{position:fixed;z-index:4;bottom:16px;right:20px;display:flex;gap:4px}#multiFloat[hidden]{display:none}
+@media (max-width:1000px){body:has(#castBar:not([hidden])) #multiFloat{bottom:196px}}   /* above the TV remote bar */
+#multiFloat button{background:#204e78;color:#f2f8ff;border-color:#6399cb;box-shadow:0 3px 16px #0009}
+#castToast button{margin-left:12px;padding:2px 10px;border-radius:6px;border:1px solid #6399cb;background:#204e78;color:#fff;cursor:pointer}
+.multi-pick[aria-pressed="true"]{background:#21496b;color:#f4faff;border-color:#609bcf}
+.player-tools,.multi-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#multiPlayer{width:min(96vw,1440px);height:90dvh;max-width:none;max-height:none;padding:0;overflow:hidden;border:1px solid #47617e;background:#07090c;color:var(--text)}
+#multiPlayer::backdrop{background:#000d}
+.multi-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+.multi-layout:fullscreen{width:100%;height:100%;grid-template-rows:minmax(0,1fr);background:#07090c}
+.multi-tools{padding:6px 10px;background:#151d27}
+#multiReturn{margin-inline-start:auto}
+@media (max-width:600px){.multi-tools{gap:4px;padding:6px}#multiTitle,#multiStatus:empty{display:none}.multi-tools .tag{white-space:nowrap;font-size:12px;padding-left:4px;padding-right:4px}}
+#multiSlots.fitted{display:block;position:relative}
+#multiSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;background:#354150;min-height:0}
+.multi-slot{display:grid;position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;background:#080a0e}
+.multi-slot.empty-slot{display:grid;place-items:center;grid-template-rows:1fr;color:#939eab}
+.multi-slot-head{display:flex;align-items:center;gap:6px;padding:4px 6px;background:#171e27;font-size:12px}
+.multi-slot-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-slot-head button{font:inherit}
+.multi-slot video{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.multi-layout:fullscreen #multiSlots{gap:0}
+.multi-layout:fullscreen .multi-tools,.multi-layout:fullscreen .multi-slot-head{display:none}
+.multi-layout:fullscreen .multi-slot{grid-template-rows:minmax(0,1fr)}
+.multi-layout:fullscreen:not(.multi-contain) #multiSlots:not(.fitted) .multi-slot video{object-fit:cover}
+.multi-layout:fullscreen.multi-contain #multiSlots.fitted .multi-slot video{object-fit:cover}
+.multi-slot-error{position:absolute;inset:50% 8px auto;text-align:center;color:#ffd1b4;margin:0;pointer-events:none}
+@media(max-width:680px){#browserPlayer{width:100vw;max-width:100vw;max-height:100dvh;margin:0;padding:8px}#pbKeys{display:none}#vrCanvas{height:56vh}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="#"><img src="/icon.svg" alt=""><span>HomeReel</span></a>
+  <nav><a href="#" data-v="all" data-zh="影片">Videos</a><a href="#folders" data-v="folders" data-zh="文件夹">Folders</a><a href="#tags" data-v="tags" data-zh="标签">Tags</a><a href="#people" data-v="people" data-zh="人物">People</a><a href="#fav" data-v="fav" data-zh="收藏">Favorites</a></nav>
+  <input id="q" type="search" placeholder="Search titles, people, tags…" data-zh-placeholder="搜索片名、人物、标签…" autocomplete="off">
+  <button id="setupOpen" class="tag" type="button" hidden data-zh="影片库设置">Settings</button>
+  <a id="devicesOpen" class="tag" href="/admin" style="text-decoration:none" hidden data-zh="设备">Devices</a>
+  <button class="tag" type="button" data-lang data-zh="English">中文</button>
+</header>
+<main id="content"></main>
+<div id="multiFloat" hidden><button id="multiOpen" class="tag" type="button" data-zh="四宫格">Grid</button><button id="multiFloatCast" class="tag" type="button" title="Play the chosen videos together on the TV" data-zh-title="把选好的影片一起投到电视" aria-label="Cast to TV" data-zh-aria-label="投到电视">📺</button><button id="multiFloatClear" class="tag" type="button" title="Clear the chosen videos" data-zh-title="清空已选的影片" aria-label="Clear" data-zh-aria-label="清空">✕</button></div>
+
+<dialog id="setup" class="box" aria-labelledby="setupTitle">
+  <h2 id="setupTitle" data-zh="影片库设置">Library settings</h2>
+  <p id="noFfmpeg" class="err" hidden data-zh="没有找到 ffmpeg。扫描、转码和投四宫格都需要它，安装方法见 README。">ffmpeg was not found. Scanning, converting and casting a grid need it; the README explains how to install it.</p>
+  <div id="folderList"></div>
+  <div class="row" style="margin-top:12px"><input id="folderPath" type="text" placeholder="Full path of a folder" data-zh-placeholder="文件夹的完整路径" aria-label="Full path of a folder" data-zh-aria-label="文件夹的完整路径"><button id="folderAdd" class="tag" type="button" data-zh="添加">Add</button><button id="folderBrowse" class="tag" type="button" data-zh="浏览…">Browse…</button></div>
+  <p id="setupMsg" class="err" role="alert" hidden></p>
+  <div id="picker" hidden><div class="row"><span id="pickerPath"></span><button id="pickerUp" class="tag" type="button" data-zh="上一级">Up</button><button id="pickerUse" class="tag go" type="button" data-zh="选这个">Choose this</button></div><div id="pickerList"></div></div>
+  <div id="scanBox" hidden><p id="scanText" role="status"></p><progress id="scanBar" max="1" value="0"></progress><div id="scanNotes"></div></div>
+  <div class="end"><button id="scanNow" class="tag" type="button" data-zh="重新扫描">Scan again</button><button id="scanStop" class="tag" type="button" hidden data-zh="停止扫描">Stop scanning</button><form method="dialog"><button class="tag" data-zh="关闭">Close</button></form></div>
+</dialog>
+<dialog id="editor" class="box" aria-labelledby="editorTitle"><form id="editForm" method="dialog">
+  <h2 id="editorTitle" data-zh="编辑信息">Edit details</h2>
+  <label><span data-zh="片名">Title</span><input id="edTitle" type="text" maxlength="300" required></label>
+  <label><span data-zh="日期（2024 或 2024-05-31）">Date (2024 or 2024-05-31)</span><input id="edDate" type="text" pattern="\d{4}(-\d{2}-\d{2})?"></label>
+  <label><span data-zh="人物（用逗号分开）">People (separated by commas)</span><input id="edPeople" type="text"></label>
+  <label><span data-zh="标签（用逗号分开）">Tags (separated by commas)</span><input id="edTags" type="text"></label>
+  <p class="meta" style="white-space:normal" data-zh="只改影片库里的记录，不会动视频文件。">Only changes the library entry, never the video file.</p>
+  <div class="end"><button class="tag" value="cancel" formnovalidate data-zh="取消">Cancel</button><button class="tag go" value="save" data-zh="保存">Save</button></div>
+</form></dialog>
+<dialog id="browserPlayer" aria-labelledby="playerTitle">
+  <div id="playerStage">
+  <div id="sideDiag" hidden></div>
+  <div id="gestureTip" hidden></div>
+  <div class="player-head"><strong id="playerTitle"></strong><div class="player-tools"><button id="vrToggle" class="tag" type="button" hidden aria-pressed="false" data-zh="VR 视角">VR view</button><button id="vrMode" class="tag" type="button" hidden title="Projection: 180° side by side / 360° / fisheye 200° / fisheye 180°" data-zh-title="切换投影：180° 左右眼 / 360° 单画面 / 鱼眼 200° / 鱼眼 180°" data-zh="180° 左右">180° SBS</button><button id="castFromPlayer" class="tag" type="button" title="Continue on the TV from here" data-zh-title="从当前位置接着在电视上播放" data-zh="投到电视">Cast to TV</button><button id="multiFromPlayer" class="tag" type="button" data-zh="加入四宫格">Add to grid</button><form method="dialog"><button class="tag" data-zh="关闭">Close</button></form></div></div>
+  <canvas id="vrCanvas" hidden title="Drag to look around, scroll to zoom" data-zh-title="拖动转换视角，滚轮缩放"></canvas>
+  <video id="localVideo" preload="metadata" playsinline></video>
+  <div id="playerBar">
+    <button id="pbPrev" class="pb-btn" type="button" aria-label="Previous" data-zh-aria-label="上一部">⏮&#xFE0E;</button>
+    <button id="pbPlay" class="pb-btn" type="button" title="Play/pause (Space)" data-zh-title="播放/暂停（空格）">▶</button>
+    <button id="pbNext" class="pb-btn" type="button" aria-label="Next" data-zh-aria-label="下一部">⏭&#xFE0E;</button>
+    <span id="pbTime">0:00 / 0:00</span>
+    <div id="pbSeek" title="Click to jump" data-zh-title="点击跳转">
+      <div id="pbBuf"></div><div id="pbFill"></div><div id="pbKnob"></div>
+      <div id="pbHover" hidden><div id="pbThumbBox"><canvas id="pbThumbCanvas" width="192" height="108"></canvas></div><span id="pbHoverTime"></span></div>
+    </div>
+    <button id="pbMute" class="pb-btn" type="button" title="Mute (M)" data-zh-title="静音（M）">🔊</button>
+    <input id="pbVol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" data-zh-aria-label="音量">
+    <button id="pbFull" class="pb-btn" type="button" title="Full screen (F)" data-zh-title="全屏（F）">⛶</button>
+  </div>
+  <p id="pbKeys" class="meta" data-zh="快捷键：← → 或鼠标侧键 快退/快进 5 秒 · 空格 播放/暂停 · ↑ ↓ 音量 · M 静音 · F 全屏 · P 上一部 · N 下一部">Shortcuts: ← → or side mouse buttons skip 5 s · Space play/pause · ↑ ↓ volume · M mute · F full screen · P previous · N next</p>
+  <p id="videoError" role="status" hidden></p>
+  </div>
+</dialog>
+<dialog id="multiPlayer" aria-labelledby="multiTitle">
+  <div id="multiLayout" class="multi-layout">
+    <div class="multi-tools">
+      <strong id="multiTitle" data-zh="四宫格播放">Grid</strong>
+      <button id="multiPlayAll" class="tag" type="button" data-zh="全部播放">Play all</button>
+      <button id="multiPauseAll" class="tag" type="button" data-zh="全部暂停">Pause all</button>
+      <button id="multiFullscreen" class="tag" type="button" title="In full screen: Esc leaves, C switches between whole pictures and filled tiles" data-zh-title="全屏时按 Esc 返回，按 C 切换画面是完整显示还是裁切填满" data-zh="全屏">Full screen</button>
+      <button id="multiCast" class="tag" type="button" title="Play these together on the TV, with sound as set by each Sound button" data-zh-title="把这几部一起投到电视，声音按各格的「声音」开关" data-zh="投到电视">Cast</button>
+      <button id="multiClear" class="tag" type="button" data-zh="清空">Clear</button>
+      <span id="multiStatus" role="status"></span>
+      <button id="multiReturn" class="tag" type="button" data-zh="返回选片">Back</button>
+    </div>
+    <div id="multiSlots"></div>
+  </div>
+</dialog>
+<script>
+translatePage();
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// On this computer the page may change the library; phones only watch.
+const REMOTE = !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+document.documentElement.classList.toggle('remote', REMOTE);
+let videos = [], byVideo = new Map(), LOCAL = false;
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+const alphabetically = (a, b) => byName.compare(a.title, b.title) || byName.compare(a.file, b.file) || byName.compare(a.id, b.id);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('homereel-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('homereel-' + k, JSON.stringify(v)); } catch {} } };
+const length = s => { s = Math.round(s || 0); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : m + ':' + String(s % 60).padStart(2, '0'); };
+
+// ---------------------------------------------------------------- browsing: the address after # says what is shown
+const PAGE = 60;
+let shown = PAGE, sort = store.get('sort', 'added'), size = '', seed = Math.random();
+const favourites = new Set(store.get('fav', []));
+const SORTS = { added: L('Recently added', '最近添加'), date: L('Release date', '发行日期'), name: L('Title A–Z', '片名 A–Z'), long: L('Longest first', '时长：长到短'), short: L('Shortest first', '时长：短到长'), random: L('Random', '随机') };
+const route = () => { const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('='); return i < 0 ? { view: h || 'all', arg: '' } : { view: h.slice(0, i), arg: h.slice(i + 1) }; };
+const link = (view, arg) => '#' + view + '=' + encodeURIComponent(arg);
+const mix = id => { let h = seed * 4294967296 >>> 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };   // a fixed random order until it is shuffled again
+function matches() {
+  const { view, arg } = route(), words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = videos.filter(v => (view !== 'fav' || favourites.has(v.id)) && (view !== 'folder' || v.folder === arg) && (view !== 'tag' || v.tags.includes(arg)) && (view !== 'person' || v.people.includes(arg))
+    && (!size || v.resolution === size) && words.every(w => v.text.includes(w)));
+  const late = k => (a, b) => String(b[k] || '').localeCompare(String(a[k] || '')) || alphabetically(a, b);
+  return list.sort({ added: late('addedAt'), date: late('date'), name: alphabetically, long: (a, b) => b.duration - a.duration, short: (a, b) => a.duration - b.duration, random: (a, b) => mix(a.id) - mix(b.id) }[sort]);
+}
+const coverOf = v => `${v.cover ? `<img loading="lazy" decoding="async" src="${esc(v.cover)}" alt="">` : ''}${v.vr ? '<i>VR</i>' : ''}<small>${length(v.duration)}</small>`;
+const card = v => `<article class="movie"><a class="cover" href="${link('movie', v.id)}" tabindex="-1">${coverOf(v)}</a><div class="info"><h3 title="${esc(v.title)}"><a href="${link('movie', v.id)}">${esc(v.title)}</a></h3><div class="meta">${[v.date.slice(0, 4), v.resolution, v.folder].filter(Boolean).map(esc).join(' · ')}</div><div class="acts"><button class="tag go" data-play="${v.id}">▶ ${L('Play', '播放')}</button><button class="tag" data-cast="${v.id}" title="${L('Play on the TV', '在电视上播放')}">${L('Cast', '投屏')}</button>${multiPickButton(v)}</div></div></article>`;
+function namesPage(one, zh, view, of, many = one + 's') {
+  const m = new Map(); for (const v of videos) for (const x of of(v)) m.set(x, (m.get(x) || 0) + 1);
+  const words = $('q').value.trim().toLowerCase(), list = [...m].filter(([n]) => n.toLowerCase().includes(words)).sort((a, b) => byName.compare(a[0], b[0]));
+  return `<div class="bar"><span class="sum">${N(list.length, one, '个' + zh, many)}</span></div>` + (list.length ? `<div class="names">${list.map(([n, c]) => `<a href="${link(view, n)}"><span>${esc(n)}</span><small>${N(c, 'video', '部')}</small></a>`).join('')}</div>` : `<p class="empty">${L(`No ${many} yet. Add them with “Edit” on a video's page, or put a .nfo file with the same name next to the video.`, `还没有${zh}。可以在影片详情里点“编辑”添加，或在视频旁边放同名的 .nfo 文件。`)}</p>`);
+}
+function detail(v) {
+  const links = (view, list) => list.map(x => `<a href="${link(view, x)}">${esc(x)}</a>`).join('');
+  return `<div class="bar"><button class="tag" data-back>← ${L('Back', '返回')}</button></div><div class="detail"><div class="cover">${coverOf(v)}</div><div><h1>${esc(v.title)}</h1><div class="acts"><button class="tag go" data-play="${v.id}">▶ ${L('Play', '播放')}</button><button class="tag" data-cast="${v.id}">${L('Cast', '投屏')}</button>${multiPickButton(v)}<button class="tag" data-fav="${v.id}">${favourites.has(v.id) ? L('★ Favorite', '★ 已收藏') : L('☆ Favorite', '☆ 收藏')}</button>${LOCAL ? `<button class="tag" data-edit="${v.id}">${L('Edit', '编辑')}</button>` : ''}</div>
+<dl>${[[L('Date', '日期'), esc(v.date)], [L('Length', '时长'), length(v.duration)], [L('Picture', '画面'), v.width ? `${v.width} × ${v.height} · ${v.resolution}` : ''], [L('People', '人物'), links('person', v.people)], [L('Tags', '标签'), links('tag', v.tags)], [L('Folder', '文件夹'), links('folder', [v.folder])], [L('File', '文件'), esc(v.path || v.file)], [L('Plot', '简介'), esc(v.plot)]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div>`;
+}
+function render(keep = false) {
+  const { view, arg } = route(); if (!keep) shown = PAGE;
+  const tab = { folder: 'folders', tag: 'tags', person: 'people' }[view] || view;
+  for (const a of document.querySelectorAll('header nav a')) a.classList.toggle('active', a.dataset.v === tab);
+  const el = $('content');
+  if (view === 'movie') { const v = byVideo.get(arg); el.innerHTML = v ? detail(v) : `<p class="empty">${L('This video is not in the library.', '没有这部影片。')}</p>`; return; }
+  if (!videos.length) { el.innerHTML = `<div class="empty"><h2>${L('Your library is empty', '影片库还是空的')}</h2><p>${LOCAL ? L('Choose a folder with videos. HomeReel reads their details and makes covers.', '选一个放视频的文件夹，HomeReel 会自动读取信息和封面。') : L('Add a video folder on the computer first.', '请先在电脑上添加视频文件夹。')}</p>${LOCAL ? `<button class="tag go" data-setup>${L('Add folder', '添加文件夹')}</button>` : ''}</div>`; return; }
+  if (view === 'folders') { el.innerHTML = namesPage('folder', '文件夹', 'folder', v => [v.folder]); return; }
+  if (view === 'tags') { el.innerHTML = namesPage('tag', '标签', 'tag', v => v.tags); return; }
+  if (view === 'people') { el.innerHTML = namesPage('person', '人物', 'person', v => v.people, 'people'); return; }
+  const list = matches(), sizes = [...new Set(videos.map(v => v.resolution))].filter(Boolean).sort((a, b) => ['8K', '4K', '2K', '1080P', '720P', '480P', '360P'].indexOf(a) - ['8K', '4K', '2K', '1080P', '720P', '480P', '360P'].indexOf(b));
+  el.innerHTML = `<div class="bar"><span class="sum">${arg ? `<b>${esc(arg)}</b> · ` : ''}${N(list.length, 'video', '部影片')}</span><select id="size" aria-label="${L('Quality', '清晰度')}"><option value="">${L('Any quality', '全部清晰度')}</option>${sizes.map(s => `<option${s === size ? ' selected' : ''}>${s}</option>`).join('')}</select><select id="sort" aria-label="${L('Sort by', '排序')}">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}"${k === sort ? ' selected' : ''}>${n}</option>`).join('')}</select>${sort === 'random' ? `<button class="tag" data-shuffle>${L('Shuffle', '换一批')}</button>` : ''}</div>`
+    + (list.length ? `<div class="grid">${list.slice(0, shown).map(card).join('')}</div>${list.length > shown ? `<button id="more" class="tag">${L('Show more', '显示更多')}</button>` : ''}` : `<p class="empty">${L('No matching videos.', '没有符合条件的影片。')}</p>`);
+  if ($('more')) nearEnd.observe($('more'));
+}
+const nearEnd = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || !$('more')) return; const list = matches(), from = shown; shown += PAGE; $('content').querySelector('.grid').insertAdjacentHTML('beforeend', list.slice(from, shown).map(card).join('')); if (list.length <= shown) { nearEnd.disconnect(); $('more').remove(); } else { nearEnd.unobserve($('more')); nearEnd.observe($('more')); } }, { rootMargin: '900px' });
+const scrolls = new Map(); let lastHash = location.hash;
+addEventListener('scroll', () => { if (location.hash === lastHash) scrolls.set(lastHash, { y: scrollY, shown }); }, { passive: true });
+addEventListener('hashchange', () => { const was = scrolls.get(location.hash); lastHash = location.hash; if (route().view !== 'movie' && was) { shown = was.shown; render(true); scrollTo(0, was.y); } else { render(); scrollTo(0, 0); } });
+let typing = 0; $('q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { if (route().view === 'movie') location.hash = ''; else render(); }, 160); });
+$('content').addEventListener('change', e => { if (e.target.id === 'size') size = e.target.value; else if (e.target.id === 'sort') { sort = e.target.value; store.set('sort', sort); } else return; render(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.play) openBrowserPlayer(d.play);
+  else if (d.cast) castMovie(d.cast, 0);
+  else if (d.multiPick) toggleMultiPick(d.multiPick);
+  else if ('back' in d) { if (history.length > 1) history.back(); else location.hash = ''; }
+  else if (d.fav) { favourites.has(d.fav) ? favourites.delete(d.fav) : favourites.add(d.fav); store.set('fav', [...favourites]); b.textContent = favourites.has(d.fav) ? L('★ Favorite', '★ 已收藏') : L('☆ Favorite', '☆ 收藏'); }
+  else if ('shuffle' in d) { seed = Math.random(); render(); }
+  else if ('setup' in d) openSetup();
+  else if (d.edit) openEditor(d.edit);
+});
+let libraryTag = '';
+async function loadLibrary() {
+  const r = await fetch('/api/library', { cache: 'no-cache' }); if (!r.ok) throw new Error(await r.text());
+  const j = await r.json(); libraryTag = r.headers.get('ETag'); LOCAL = j.local; videos = j.videos; byVideo = new Map(videos.map(v => [v.id, v]));
+  for (const v of videos) v.text = [v.title, v.file, v.folder, v.people.join(' '), v.tags.join(' '), v.date].join(' ').toLowerCase();
+  azOrder = null; $('setupOpen').hidden = $('devicesOpen').hidden = !LOCAL;
+}
+
+// A page left open (the phone app stays in the background for days) picks up new and removed videos by itself.
+async function refreshLibrary() {
+  if (document.hidden || !libraryTag || document.querySelector('dialog[open]')) return;
+  const was = libraryTag; try { await loadLibrary(); } catch { return; }
+  if (libraryTag !== was) render(true);
+}
+document.addEventListener('visibilitychange', refreshLibrary); setInterval(refreshLibrary, 60000);
+
+// ---------------------------------------------------------------- library settings (this computer only)
+const admin = async (p, body) => { const r = await fetch('/admin/api/' + p, { method: body ? 'POST' : 'GET', headers: { 'X-Library-Admin': '1', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw new Error(j.error || L('That did not work.', '操作失败')); return j; };
+const setupError = m => { $('setupMsg').textContent = m || ''; $('setupMsg').hidden = !m; };
+let watching = 0, wasRunning = false;
+async function paintSetup() {
+  clearTimeout(watching); let s; try { s = await admin('library'); } catch { setupError(L('Cannot reach HomeReel. Is it still running?', '连不上 HomeReel，请确认它还在运行。')); return; }
+  $('noFfmpeg').hidden = s.ffmpeg;
+  $('folderList').innerHTML = s.folders.map(f => `<div class="row"><span>${esc(f)}</span><button class="tag" type="button" data-remove="${esc(f)}">${L('Remove', '移除')}</button></div>`).join('') || `<p class="meta">${L('No folders yet.', '还没有添加文件夹。')}</p>`;
+  const c = s.scan; $('scanBox').hidden = !c.running && !c.finishedAt; $('scanStop').hidden = !c.running; $('scanNow').hidden = c.running || !s.folders.length;
+  $('scanText').textContent = c.running ? c.step + (c.total ? ` · ${c.done} / ${c.total}` : '…') : (c.error ? L('The scan did not finish', '扫描没有完成') : c.cancelled ? L('Stopped', '已停止') : L('Scan finished', '扫描完成')) + L(`: ${c.added} added, ${c.removed} removed`, `：新增 ${c.added}，移除 ${c.removed}`) + (c.moved ? L(`, ${c.moved} renamed or moved`, `，改名或移动 ${c.moved}`) : '') + (c.failed ? L(`, ${c.failed} unreadable`, `，读不了 ${c.failed}`) : '');
+  $('scanBar').hidden = !c.running; if (c.total) $('scanBar').value = c.done / c.total; else $('scanBar').removeAttribute('value');
+  $('scanNotes').textContent = c.notes.join('\n');
+  if (c.running || wasRunning) { await loadLibrary().catch(() => {}); if (route().view !== 'movie' && scrollY < 200) render(true); }
+  wasRunning = c.running; if (c.running) watching = setTimeout(paintSetup, 1500);
+}
+function openSetup() { setupError(''); if (!$('setup').open) $('setup').showModal(); paintSetup(); }
+const setupDo = async (p, body) => { setupError(''); try { await admin('library/' + p, body); wasRunning = true; } catch (e) { setupError(e.message); return false; } await paintSetup(); return true; };
+$('setupOpen').addEventListener('click', openSetup);
+$('folderAdd').addEventListener('click', async () => { if (!$('folderPath').value.trim()) { $('folderBrowse').click(); return; } if (await setupDo('add', { path: $('folderPath').value })) $('folderPath').value = ''; });
+$('folderPath').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('folderAdd').click(); } });
+$('folderList').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b && confirm(L('Remove this folder from the library? The video files stay, but details you edited here are lost.', '把这个文件夹移出影片库？视频文件不会删除，但在这里编辑过的信息会清掉。'))) setupDo('remove', { path: b.dataset.remove }); });
+$('scanNow').addEventListener('click', () => setupDo('scan', {})); $('scanStop').addEventListener('click', () => setupDo('cancel', {}));
+let picked = null;
+async function pick(p) { try { picked = await admin('browse?path=' + encodeURIComponent(p)); } catch (e) { setupError(e.message); return; } setupError(''); $('picker').hidden = false; $('pickerPath').textContent = picked.path || L('Choose a drive', '选择磁盘'); $('pickerUp').hidden = picked.parent === null; $('pickerUse').hidden = !picked.path; $('pickerList').innerHTML = picked.folders.map(f => `<button type="button" data-p="${esc(f.path)}">📁 ${esc(f.name)}</button>`).join('') || `<p class="meta">${L('No folders inside.', '里面没有子文件夹。')}</p>`; $('pickerList').scrollTop = 0; }
+$('folderBrowse').addEventListener('click', () => { if ($('picker').hidden) pick(''); else $('picker').hidden = true; });
+$('pickerUp').addEventListener('click', () => pick(picked.parent)); $('pickerList').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pick(b.dataset.p); });
+$('pickerUse').addEventListener('click', async () => { if (await setupDo('add', { path: picked.path })) $('picker').hidden = true; });
+let editing = '';
+const words = s => s.split(/[,，、;；]/).map(x => x.trim()).filter(Boolean);
+function openEditor(id) { const v = byVideo.get(id); editing = id; $('edTitle').value = v.title; $('edDate').value = v.date; $('edPeople').value = v.people.join('，'); $('edTags').value = v.tags.join('，'); $('editor').returnValue = ''; $('editor').showModal(); }
+$('editor').addEventListener('close', async () => { if ($('editor').returnValue !== 'save') return; try { await admin('library/edit', { id: editing, title: $('edTitle').value, date: $('edDate').value.trim(), people: words($('edPeople').value), tags: words($('edTags').value) }); await loadLibrary(); render(true); } catch (e) { castToast(e.message); } });
+
+// ---------------------------------------------------------------- player
+const preview = $('localVideo');
+const playerDialog = $('browserPlayer');
+const multiDialog = $('multiPlayer');
+const multiLayout = $('multiLayout');
+const multiSelection = new Map();
+const multiPositions = new Map();
+const multiLimit = 9;   // four is the standard grid; up to nine can play at once
+const multiSelectionKey = 'homereel-multi-selection-v1';
+const multiPositionsKey = 'homereel-multi-positions-v1';
+let multiStorageAvailable = true;
+let previewId = '';
+try {
+  const saved = JSON.parse(sessionStorage.getItem(multiPositionsKey) || '[]');
+  for (const [path, time] of saved) {
+    if (typeof path === 'string' && Number.isFinite(time) && time >= 0) multiPositions.set(path, time);
+  }
+} catch {}
+// Files a browser cannot decode: the server re-wraps or encodes them into fragmented MP4 while they play (server/stream.cjs),
+// played here through Media Source Extensions. Seeks inside the buffered range are instant; other seeks ask for a new
+// stream from that point.
+const STREAM = location.origin + '/stream';
+const fileUrl = id => STREAM + '/file?id=' + encodeURIComponent(id);
+const thumbUrl = id => t => `${STREAM}/thumb?id=${encodeURIComponent(id)}&t=${t.toFixed(1)}`;
+const streamer = (() => {
+  let ms = null, sb = null, ctrl = null, queue = [], active = false, id = '', url = '', gen = 0, openGen = 0, retrying = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function ensure() { try { return (await fetch(STREAM + '/ping', { signal: AbortSignal.timeout(30000) })).ok; } catch { return false; } }   // (the server starts the helper itself)
+  const ranges = () => { const b = sb && sb.buffered, out = []; if (b) for (let i = 0; i < b.length; i++) out.push([b.start(i), b.end(i)]); return out; };
+  const ahead = () => { const t = preview.currentTime; const r = ranges().find(([s, e]) => s <= t + 0.3 && e >= t); return r ? r[1] - t : 0; };
+  const inBuffered = t => ranges().some(([s, e]) => s <= t + 0.05 && e > t + 0.5);
+  // Keep the browser's buffer to roughly [t-20 s, t+90 s]; older/farther data is dropped (the helper still has it in RAM).
+  function trim() {
+    if (!sb || sb.updating) return false; const t = preview.currentTime;
+    for (const [s, e] of ranges()) {
+      if (s < t - 20) { sb.remove(s, Math.min(e, t - 20)); return true; }
+      if (e > t + 90 && e - Math.max(s, t + 90) > 1) { sb.remove(Math.max(s, t + 90), e); return true; }
+    } return false;
+  }
+  function pump() {
+    if (!sb || sb.updating || !queue.length) return;
+    try { sb.appendBuffer(queue[0]); queue.shift(); }
+    catch (e) { if ((e.name !== 'QuotaExceededError' || !trim()) && !retrying) { retrying = true; setTimeout(() => { retrying = false; pump(); }, 500); } }
+  }
+  // Every stream gets a fresh MediaSource: Chrome's decoder cannot switch between two encoder sessions inside one
+  // SourceBuffer, so a seek outside the buffered range rebuilds it (~50 ms) and asks the helper for data from t.
+  let reopening = false, info = null, wasPlaying = false;
+  // While the new source has no frame yet the element would show black: hold the current picture as the poster,
+  // then switch to the helper's still of the target time if it arrives before the video does.
+  function holdPicture(t) {
+    try {
+      if (preview.readyState >= 2 && preview.videoWidth) {
+        const c = document.createElement('canvas'), k = Math.min(1, 1280 / preview.videoWidth);
+        c.width = preview.videoWidth * k | 0; c.height = preview.videoHeight * k | 0;
+        c.getContext('2d').drawImage(preview, 0, 0, c.width, c.height); preview.poster = c.toDataURL('image/jpeg', 0.85);
+      }
+    } catch {}
+    const my = gen, still = new Image();
+    still.onload = () => { if (my === gen && preview.readyState < 2) preview.poster = still.src; };
+    still.src = `${STREAM}/thumb?id=${encodeURIComponent(id)}&t=${t.toFixed(1)}`;
+  }
+  async function fresh(t) {
+    reopening = true; wasPlaying = !preview.paused;
+    if (t > 0) holdPicture(t);
+    try { if (url) URL.revokeObjectURL(url); } catch {}
+    ms = new MediaSource(); url = URL.createObjectURL(ms); preview.src = url;
+    await new Promise(r => ms.addEventListener('sourceopen', r, { once: true }));
+    sb = ms.addSourceBuffer(info.mime);
+    sb.addEventListener('updateend', () => {
+      // Some files start their first frame a few seconds in: step over a small leading gap instead of stalling.
+      const r = ranges(); if (r.length && preview.currentTime < r[0][0] && r[0][0] - preview.currentTime < 20) preview.currentTime = r[0][0] + 0.01;
+      if (!trim()) pump();
+    });
+    ms.duration = info.duration;
+    preview.currentTime = t;
+    reopening = false;
+    if (wasPlaying || t === 0) preview.play().catch(() => {});
+  }
+  let targetT = -1;
+  async function fetchFrom(t) {
+    targetT = t;
+    const my = ++gen; if (ctrl) ctrl.abort(); ctrl = new AbortController(); queue = [];
+    await fresh(t); if (my !== gen) return;
+    try {
+      const r = await fetch(`${STREAM}/frag?id=${encodeURIComponent(id)}&t=${t.toFixed(2)}`, { signal: ctrl.signal });
+      const rd = r.body.getReader();
+      while (my === gen) {
+        while (my === gen && (ahead() > 60 || queue.length > 6)) await wait(400);   // never read faster than the player takes it
+        const { value, done } = await rd.read(); if (my !== gen) break;
+        if (done) {   // everything has arrived: mark the end so the video can finish (and the next part can start)
+          const mine = ms;
+          for (let i = 0; i < 100 && my === gen && (queue.length || (sb && sb.updating)); i++) await wait(100);
+          if (my === gen && mine && mine.readyState === 'open' && !queue.length && sb && !sb.updating) { try { mine.endOfStream(); } catch {} }
+          break;
+        }
+        queue.push(value); pump();
+      }
+    } catch (e) { if (e.name !== 'AbortError') console.warn('stream', e); }
+  }
+  // A seek to the time already being fetched (including the one fresh() itself makes, which fires asynchronously
+  // before any data has arrived) must not start yet another stream — that loop rebuilt the player endlessly.
+  preview.addEventListener('seeking', () => {
+    if (!active || reopening) return; const t = preview.currentTime;
+    if (Math.abs(t - targetT) < 1.5 || inBuffered(t)) return;
+    fetchFrom(t);
+  });
+  return {
+    get active() { return active; },
+    async open(videoId) {
+      const mine = ++openGen;   // closing the player, or opening another video, cancels this one while it is still loading
+      if (!window.MediaSource || !(await ensure())) return false;
+      if (mine !== openGen) return false;
+      let got; try { got = await (await fetch(`${STREAM}/info?id=${encodeURIComponent(videoId)}`)).json(); } catch { return false; }
+      if (mine !== openGen) return false;
+      if (!got.duration || !MediaSource.isTypeSupported(got.mime)) return false;
+      info = got; id = videoId; active = true;
+      // Keep the picture box at the video's own aspect ratio, so rebuilding the source on a seek (no frame for a moment)
+      // does not collapse and re-grow the player window.
+      if (got.width && got.height) preview.style.aspectRatio = got.width + ' / ' + got.height;
+      fetchFrom(0);
+      return true;
+    },
+    close() {
+      openGen++;
+      if (!active) return; active = false; gen++; if (ctrl) ctrl.abort(); queue = []; preview.style.aspectRatio = ''; preview.removeAttribute('poster');
+      fetch(`${STREAM}/release?id=${encodeURIComponent(id)}`).catch(() => {});
+      try { URL.revokeObjectURL(url); } catch {} ms = sb = null; url = '';
+    },
+    thumbUrl: t => `${STREAM}/thumb?id=${encodeURIComponent(id)}&t=${t.toFixed(1)}`,
+    ensure,
+  };
+})();
+let streamTriedFor = '';
+async function playViaStream(id) {
+  streamTriedFor = id;
+  $('videoError').hidden = true;
+  preview.removeAttribute('src');
+  const ok = await streamer.open(id);
+  if (previewId !== id) return;
+  if (!ok) { $('videoError').hidden = false; $('videoError').textContent = L('This video cannot be played: converting did not start, or the browser does not support it. Check that ffmpeg is installed.', '这个视频放不了：转码没有启动，或者浏览器不支持。请确认已安装 ffmpeg。'); return; }
+  playerBar.load(false, thumbUrl(id));
+  preview.play().catch(() => {});
+}
+// Previous / next video: the whole library from A to Z, the same order as the page's alphabetical sort.
+let azOrder = null, azIndex = null;
+function neighbour(id, step) {
+  if (!azOrder) {
+    azOrder = [...videos].sort(alphabetically);
+    azIndex = new Map(azOrder.map((v, i) => [v.id, i]));
+  }
+  const i = azIndex.get(id);
+  return i === undefined ? null : azOrder[i + step] || null;
+}
+function paintNeighbours() {
+  for (const [button, step, label] of [['pbPrev', -1, L('Previous (P)', '上一部（P）')], ['pbNext', 1, L('Next (N)', '下一部（N）')]]) {
+    const v = neighbour(previewId, step);
+    $(button).disabled = !v; $(button).title = v ? label + '：' + v.title : label;
+  }
+}
+function playNeighbour(step) {
+  const v = playerDialog.open && neighbour(previewId, step); if (!v) return;
+  const note = $('sideDiag'); note.textContent = (step > 0 ? L('Next: ', '下一部：') : L('Previous: ', '上一部：')) + v.title; note.hidden = false;
+  clearTimeout(playNeighbour.timer); playNeighbour.timer = setTimeout(() => { note.hidden = true; }, 3000);
+  openBrowserPlayer(v.id);
+}
+$('pbPrev').addEventListener('click', () => playNeighbour(-1));
+$('pbNext').addEventListener('click', () => playNeighbour(1));
+async function openBrowserPlayer(id) {
+  const video = byVideo.get(id); if (!video) return;
+  streamer.close();
+  previewId = id; paintNeighbours(); streamTriedFor = '';
+  $('multiFromPlayer').textContent = multiSelection.has(id) ? L('Open grid', '打开四宫格') : L('Add to grid', '加入四宫格');
+  $('playerTitle').textContent = video.title;
+  $('videoError').hidden = true;
+  $('vrToggle').hidden = false;
+  if (!playerDialog.open) playerDialog.showModal();
+  if (video.stream) { vr.setEnabled(false); playViaStream(id); return; }
+  preview.src = fileUrl(id);
+  const vrMode = /360|mono/i.test(video.file) ? '360' : /fisheye/i.test(video.file) ? 'fisheye' : '180';
+  vr.setEnabled(!!video.vr, vrMode);
+  playerBar.load(!!video.vr && vrMode !== '360', thumbUrl(id));
+  preview.play().catch(() => { if (preview.error) handlePlaybackError(); });
+}
+function handlePlaybackError() {
+  if (!playerDialog.open || !previewId || streamer.active || !preview.getAttribute('src')) return;
+  $('videoError').hidden = false;
+  // Decoding failed (a codec this browser does not know): let the server convert it, once.
+  if (streamTriedFor !== previewId) { $('videoError').textContent = L('The browser cannot play this file as it is, converting it…', '浏览器不能直接解码，正在改用转码播放…'); playViaStream(previewId); return; }
+  $('videoError').textContent = L('This video cannot be played. The file may be incomplete.', '这个视频放不了，文件可能不完整。');
+}
+preview.addEventListener('error', handlePlaybackError);
+// Films split into parts ("… CD1", "… Part 2", "… disc 1"): when one part ends, the next one in the same folder starts.
+function partKey(v) {
+  const m = v.file.replace(/\.[^.]+$/, '').toLowerCase().match(/^(.*?\b(?:part|pt|cd|disc|disk|vol)[ ._-]*)(\d+)(\D*)$/);
+  return m ? { group: v.folder + '|' + m[1] + '#' + m[3], n: +m[2] } : null;
+}
+function nextPart(id) {
+  const cur = byVideo.get(id), k = cur && partKey(cur); if (!k) return null;
+  return videos.find(v => { const x = partKey(v); return x && x.group === k.group && x.n === k.n + 1; }) || null;
+}
+let advancingFrom = '';
+function playNextPart() {
+  if (!playerDialog.open || advancingFrom === previewId) return;
+  const next = nextPart(previewId); if (!next) return;
+  advancingFrom = previewId; setTimeout(() => { advancingFrom = ''; }, 3000);   // 'ended' can fire twice for one ending
+  const note = $('sideDiag'); note.textContent = L('Next part: ', '接着播放下一段：') + next.title; note.hidden = false; setTimeout(() => { note.hidden = true; }, 3000);
+  openBrowserPlayer(next.id);
+}
+preview.addEventListener('ended', playNextPart);
+// Streamed files never signal "ended" (the source stays open): treat reaching the last half second as the end.
+preview.addEventListener('timeupdate', () => { if (streamer.active && preview.duration && preview.duration - preview.currentTime < 0.5) playNextPart(); });
+// (the close event can arrive after the player was already reopened for the next video: then there is nothing to clean up)
+playerDialog.addEventListener('close', () => { if (playerDialog.open) return; previewId = ''; vr.setEnabled(false); playerBar.unload(); streamer.close(); preview.pause(); preview.removeAttribute('src'); preview.load(); });
+$('castFromPlayer').addEventListener('click', async () => {
+  if (!previewId) return;
+  const t = preview.currentTime || 0; preview.pause();
+  if (await castMovie(previewId, t)) playerDialog.close(); else preview.play().catch(() => {});
+});
+// ---- Cast to TV: the TV runs the HomeReel app and picks the commands up from the server.
+const CAST = location.origin + '/api/cast';
+const castHeaders = { 'Content-Type': 'application/json', 'X-Library-Admin': '1' };
+let castTarget = null, castTimer = 0, castToastTimer = 0;
+function castToast(text) {
+  let el = $('castToast'); if (!el) { el = document.createElement('div'); el.id = 'castToast'; document.body.append(el); }
+  (document.querySelector('dialog[open]') || document.body).append(el);   // inside an open player dialog, or it would sit unseen beneath it
+  el.textContent = text; el.hidden = false; clearTimeout(castToastTimer); castToastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+async function castTargets() {
+  const r = await fetch(CAST + '/targets', { headers: castHeaders, cache: 'no-store', signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+  if (!r.ok) throw new Error(r.status); return (await r.json()).targets;
+}
+async function castSend(target, cmd) {
+  const r = await fetch(CAST + '/send', { method: 'POST', headers: castHeaders, body: JSON.stringify({ target, cmd }) });
+  if (!r.ok) { let m = L('Casting failed.', '投屏失败'); try { m = (await r.json()).error || m; } catch {} throw new Error(m); }
+}
+function chooseTarget(list) {
+  return new Promise(done => {
+    const m = document.createElement('div'); m.id = 'castMenu';
+    m.innerHTML = `<div><b>${L('Play on which TV?', '在哪台电视上播放？')}</b>` + list.map((x, i) => `<button data-i="${i}">📺 ${esc(x.name)}</button>`).join('') + `<button data-i="-1">${L('Cancel', '取消')}</button></div>`;
+    m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== m) return; m.remove(); done(b && b.dataset.i >= 0 ? list[b.dataset.i] : null); });
+    (document.querySelector('dialog[open]') || document.body).append(m);   // a modal dialog makes everything outside it unclickable
+  });
+}
+async function castMovie(id, t) {
+  let list;
+  try { list = await castTargets(); } catch { castToast(L('Cannot reach HomeReel.', '连不上 HomeReel。')); return false; }
+  if (!list.length) { castToast(L('No TV is online. Open the HomeReel app on the TV.', '没有在线的电视：请在电视上打开 HomeReel App。')); return false; }
+  const target = list.length === 1 ? list[0] : await chooseTarget(list);
+  if (!target) return false;
+  try { await castSend(target.id, { type: 'play', id, t: Math.floor(t || 0) }); } catch (e) { castToast(e.message); return false; }
+  setCastTarget({ id: target.id, name: target.name }); castHidden = '';
+  castToast(L('Sent to ' + target.name, '已发送到「' + target.name + '」')); castSoon(); return true;
+}
+// ---- Remote bar. Every page (this PC, phones) watches the TVs itself, so it shows what is playing whoever cast it,
+// also right after a reload. Time runs on between reports; the slider seeks; × hides it until the TV plays something else.
+let castState = null, castOnline = false, castHidden = '', castDragging = false, castFails = 0, castGot = 0;
+// the TV last controlled from this browser is preferred after a reload (two TVs playing at once)
+try { const last = JSON.parse(localStorage.getItem('homereel-cast-tv') || 'null'); if (last && last.id) castTarget = last; } catch {}
+function setCastTarget(t) { castTarget = t; try { localStorage.setItem('homereel-cast-tv', JSON.stringify(t)); } catch {} }
+const castFmt = v => { v = Math.max(0, v | 0); const h = v / 3600 | 0, m = (v % 3600) / 60 | 0, x = v % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const castNow = () => !castState ? 0 : Math.min(castState.d || Infinity, (castState.t || 0) + (castState.paused ? 0 : ((castState.age || 0) + performance.now() - castGot) / 1000));
+// After a command from this bar the TV needs a moment: reports that still show the old state are not painted meanwhile.
+let castSeq = 0, castHold = null;
+function castExpect(patch) { castState = { ...castState, ...patch, age: 0 }; castGot = performance.now(); castHold = { ...patch, until: performance.now() + 4000 }; }
+// A grid on the TV: the bar controls all videos together, or the one picked in its row of numbers (castSel).
+let castSel = '';
+const castKey = s => s && s.tiles ? s.tiles.map(x => x.id).join() + '|' + (s.focus || '') : (s && s.id) || '';   // (its id changes with every single move)
+const castTile = () => castState && castState.tiles && !castState.focus ? castState.tiles.find(x => x.id === castSel) || null : null;
+const tileNow = x => Math.min(x.d || Infinity, x.t + (castState.paused ? 0 : ((castState.age || 0) + performance.now() - castGot) / 1000));
+function castMoveTile(x, to) {
+  to = Math.max(0, Math.min((x.d || 1e6) - 2, to));
+  castExpect({ t: castNow(), tiles: castState.tiles.map(y => ({ ...y, t: y.id === x.id ? to : tileNow(y) })) });
+  castHold = { tile: x.id, until: performance.now() + 7000 };
+}
+// what the slider shows: the picked video, or everything
+const barPos = () => { const x = castTile(); return x ? { t: tileNow(x), d: x.d } : { t: castNow(), d: castState?.d || 0 }; };
+function castBarEl() {
+  let bar = $('castBar');
+  if (bar) return bar;
+  bar = document.createElement('div'); bar.id = 'castBar'; bar.hidden = true;
+  bar.innerHTML = `<div class="cb-top"><span class="ct"></span><button data-c="hide" class="cb-x" title="${L('Hide the remote (it returns when the TV starts another video)', '收起遥控（电视换片时会再出现）')}">×</button></div>` +
+    '<div class="cb-tiles" hidden></div>' +
+    '<div class="cb-seek"><span class="cb-now">0:00</span><input class="cb-range" type="range" min="0" max="1" step="1" value="0" aria-label="' + L('Position on the TV', '电视播放进度') + '"><span class="cb-all">0:00</span></div>' +
+    `<div class="cb-btns"><button data-c="back" title="${L('Back 30 s', '快退 30 秒')}">−30</button><button data-c="toggle" class="cb-play" title="${L('Pause/resume', '暂停/继续')}">⏸</button><button data-c="fwd" title="${L('Forward 30 s', '快进 30 秒')}">+30</button><button data-c="focus" title="${L('Show only this video on the TV; the others wait where they are', '电视上全屏只放这一部，其他几部停在原处')}" hidden>${L('Watch', '只看这部')}</button><button data-c="solo" hidden>${L('Listen', '只听这部')}</button><button data-c="grid" title="${L('Back to the grid; the others go on from where they stopped', '回到多画面，其他几部从停下的地方继续')}" hidden>↩ ${L('Grid', '返回')}</button><button data-c="stop" title="${L('Stop playing on the TV', '电视停止播放')}">■ ${L('Stop', '停止')}</button></div>`;
+  bar.addEventListener('click', async e => {
+    const title = e.target.closest('.cb-title'); if (title && castState?.id) { const open = castTile()?.id || castState.id; if (videos.some(x => x.id === open)) location.hash = '#movie=' + open; return; }
+    const pick = e.target.closest('[data-tile]');
+    if (pick && castTarget) {   // which video of the grid the bar controls; the TV marks it with a frame
+      castSel = pick.dataset.tile; paintCast();
+      if (castSel) castSend(castTarget.id, { type: 'mark', v: castSel }).catch(err => castToast(err.message)); return;
+    }
+    const c = e.target.closest('button')?.dataset.c; if (!c || !castTarget) return;
+    if (c !== 'hide') setCastTarget(castTarget);
+    if (c === 'hide') { castHidden = castKey(castState); bar.hidden = true; return; }
+    const tile = castTile();
+    const cmd = tile && (c === 'back' || c === 'fwd') ? { type: 'tile', v: tile.id, by: c === 'back' ? -30 : 30 } : c === 'focus' || c === 'solo' ? { type: c, v: castSel } : c === 'back' ? { type: 'seek', by: -30 } : c === 'fwd' ? { type: 'seek', by: 30 } : { type: c };
+    // show the result at once; the TV's report confirms it a moment later
+    if (castState && c === 'toggle') castExpect({ t: castNow(), paused: !castState.paused });
+    if (tile && (c === 'back' || c === 'fwd')) castMoveTile(tile, tileNow(tile) + cmd.by);
+    else if (castState && (c === 'back' || c === 'fwd')) castExpect({ t: Math.max(0, castNow() + cmd.by) });
+    paintCast();
+    try { await castSend(castTarget.id, cmd); } catch (err) { castToast(err.message); }
+    castSoon();
+  });
+  const range = bar.querySelector('.cb-range');
+  range.addEventListener('input', () => { castDragging = true; bar.querySelector('.cb-now').textContent = castFmt(+range.value); });
+  for (const ev of ['pointercancel', 'blur']) range.addEventListener(ev, () => { castDragging = false; });
+  range.addEventListener('change', async () => {
+    const to = +range.value; castDragging = false; setCastTarget(castTarget);
+    const tile = castTile();
+    if (tile) castMoveTile(tile, to); else if (castState) castExpect({ t: to });
+    paintCast();
+    try { await castSend(castTarget.id, tile ? { type: 'tile', v: tile.id, t: to } : { type: 'seekTo', t: to }); } catch (err) { castToast(err.message); }
+    castSoon();
+  });
+  document.body.append(bar);
+  return bar;
+}
+function paintCast() {
+  const bar = castBarEl(), s = castState, playing = castOnline && s && s.id;
+  if (!castTarget || !playing || castHidden === castKey(s)) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const tile = castTile(), grid = !!s.tiles && !s.focus;
+  const sig = castTarget.name + '|' + castKey(s) + '|' + (tile ? tile.id + tile.title : s.title) + '|' + !!s.paused + '|' + s.solo;
+  if (bar.dataset.sig !== sig) {   // not on every tick: rewriting it under the pointer swallowed clicks on the title
+    bar.dataset.sig = sig;
+    const v = s.title ? null : videos.find(x => x.id === s.id);
+    bar.querySelector('.ct').innerHTML = '📺 ' + esc(castTarget.name) + L(': ', '：') + `<span class="cb-title" title="${L('Open this video', '打开这部影片')}">` + esc(tile ? tile.title || tile.id : s.title || (v ? v.title : s.id)) + '</span>' + (s.paused ? `<small>${L('Paused', '已暂停')}</small>` : '');
+    bar.querySelector('.cb-play').textContent = s.paused ? '▶' : '⏸';
+    const row = bar.querySelector('.cb-tiles'); row.hidden = !grid;
+    row.innerHTML = grid ? [{ id: '' }, ...s.tiles].map((x, i) => `<button data-tile="${esc(x.id)}" class="${x.id === (tile ? tile.id : '') ? 'on' : ''}" title="${esc(i ? x.title || L('Video ' + i, '第 ' + i + ' 部') : L('Control all', '控制全部'))}">${i || L('All', '全部')}</button>`).join('') : '';
+    const show = (c, on) => { bar.querySelector(`[data-c="${c}"]`).hidden = !on; };
+    show('focus', tile); show('solo', tile); show('grid', s.focus); show('toggle', !tile); show('stop', !tile);
+    if (tile) bar.querySelector('[data-c="solo"]').textContent = s.solo === tile.id ? L('Hear all', '全部出声') : L('Listen', '只听这部');
+  }
+  const at = barPos(), range = bar.querySelector('.cb-range'), d = Math.max(1, Math.round(at.d || 0)), now = at.t;
+  range.disabled = !(at.d > 0);   // no length reported yet: a touch must not send "jump to 0"
+  range.max = d;
+  if (!castDragging) { range.value = Math.round(now); bar.querySelector('.cb-now').textContent = castFmt(now); }
+  range.style.setProperty('--p', (Math.min(1, now / d) * 100).toFixed(2) + '%');
+  bar.querySelector('.cb-all').textContent = castFmt(at.d || 0);
+}
+async function pollCast() {
+  if (document.hidden) return;
+  const my = ++castSeq;
+  let list;
+  try { list = await castTargets(); castFails = 0; } catch { if (my === castSeq) { castFails++; castOnline = false; paintCast(); } return; }
+  if (my !== castSeq || !Array.isArray(list)) return;   // a newer check is on its way: its answer wins
+  // which TV: the one cast to from here if it is still online, else the one that is playing something
+  let x = castTarget && list.find(v => v.id === castTarget.id);
+  if (!x || !(x.status && x.status.id)) x = list.find(v => v.status && v.status.id) || x;
+  castOnline = !!x;
+  if (x) castTarget = { id: x.id, name: x.name };   // followed for display only; remembered when used (castMovie / buttons)
+  const s = x && x.status && x.status.id ? x.status : null;
+  if (s && castHidden && castHidden !== castKey(s)) castHidden = '';   // the TV plays something else: show again
+  if (castHold && s && castState && castKey(s) === castKey(castState) && performance.now() < castHold.until) {
+    // our own command is still on its way: wait for a report that agrees with it (or 4 s)
+    const tOk = castHold.t == null || Math.abs((s.t || 0) + (s.age || 0) / 1000 * (s.paused ? 0 : 1) - castNow()) < 6;
+    const pOk = castHold.paused == null || !!s.paused === castHold.paused;
+    const mine = castHold.tile && s.tiles && s.tiles.find(x => x.id === castHold.tile), was = mine && castState.tiles.find(x => x.id === castHold.tile);
+    const tileOk = !mine || !was || Math.abs(mine.t - tileNow(was)) < 8;
+    if (!(tOk && pOk && tileOk)) { paintCast(); return; }
+  }
+  castHold = null;
+  castState = s; castGot = performance.now();
+  paintCast();
+}
+// after a command: look again soon (the TV reports within about half a second)
+function castSoon() { setTimeout(pollCast, 700); setTimeout(pollCast, 1800); }
+function castTick() {
+  clearTimeout(castTimer);
+  // every 3 s while something plays; every 10 s otherwise; back off when the phone/TV service is not running (PC)
+  const wait = castFails > 2 ? 30000 : castState ? 3000 : 10000;
+  castTimer = setTimeout(() => { pollCast().catch(() => {}).finally(castTick); }, wait);
+}
+setInterval(() => {
+  const bar = $('castBar'); if (!castState || castState.paused || castDragging || !bar || bar.hidden) return;
+  const at = barPos(), range = bar.querySelector('.cb-range'), now = at.t, d = Math.max(1, Math.round(at.d || 0));
+  range.value = Math.round(now); bar.querySelector('.cb-now').textContent = castFmt(now); range.style.setProperty('--p', (Math.min(1, now / d) * 100).toFixed(2) + '%');
+}, 500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollCast(); });
+pollCast().catch(() => {}).finally(castTick);
+$('vrToggle').addEventListener('click', () => vr.setEnabled(!vr.enabled, vr.mode));
+$('vrMode').addEventListener('click', () => vr.setEnabled(true, ({ '180': '360', '360': 'fisheye', fisheye: 'fisheye180', fisheye180: '180' })[vr.mode] || '180'));
+const vrModeLabel = mode => ({ '180': L('180° SBS', '180° 左右'), '360': L('360°', '360° 全景'), fisheye: L('Fisheye 200°', '鱼眼 200°'), fisheye180: L('Fisheye 180°', '鱼眼 180°') })[mode] || L('180° SBS', '180° 左右');
+
+// Minimal WebGL VR viewer: maps the video onto the inside of a sphere (180° side-by-side: left eye only; 360°: whole frame).
+const vr = (() => {
+  const canvas = $('vrCanvas');
+  let gl = null, prog, buf, idx, count = 0, tex, raf = 0, yaw = 0, pitch = 0, fov = 90, built = '', fovAuto = true;
+  // Default view: about 100° across whatever the window's shape (a fixed 90° vertical view on a wide screen spans
+  // ~120° across and stretches the edges badly). The wheel zoom takes over until the next video.
+  const autoFov = aspect => Math.max(45, Math.min(90, 2 * Math.atan(Math.tan(50 * Math.PI / 180) / Math.max(0.5, aspect)) * 180 / Math.PI));
+  const state = { enabled: false, mode: '180', setEnabled };
+  function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  function init() {
+    gl = canvas.getContext('webgl', { antialias: true });
+    if (!gl) return false;
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.0);}'));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,v);}'));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    buf = gl.createBuffer(); idx = gl.createBuffer(); tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+    return true;
+  }
+  function build(mode) {
+    // Sphere segment: longitude span 180° or 360°, full latitude. Texture u covers the left half for side-by-side 180° video.
+    // Fisheye (up to 200°): each eye is a circle filling its half; equidistant lens, so the distance from the circle's
+    // centre grows linearly with the angle from straight ahead.
+    const fish = mode.startsWith('fisheye'), fishHalf = (mode === 'fisheye180' ? 90 : 100) * Math.PI / 180;
+    const lonSpan = fish ? fishHalf * 2 : mode === '180' ? Math.PI : Math.PI * 2, uMax = mode === '360' ? 1 : 0.5, rows = 48, cols = 96, pts = [], ids = [];
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+      const lat = Math.PI / 2 - r / rows * Math.PI, lon = -lonSpan / 2 + c / cols * lonSpan;
+      const x = Math.cos(lat) * Math.sin(lon), y = Math.sin(lat), z = -Math.cos(lat) * Math.cos(lon);
+      if (fish) {
+        const rr = Math.min(1, Math.acos(Math.max(-1, Math.min(1, -z))) / fishHalf), phi = Math.atan2(y, x);
+        pts.push(x, y, z, 0.25 + 0.25 * rr * Math.cos(phi), 0.5 - 0.5 * rr * Math.sin(phi));
+      } else pts.push(x, y, z, c / cols * uMax, r / rows);
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * (cols + 1) + c, b = a + cols + 1; ids.push(a, b, a + 1, b, b + 1, a + 1); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(prog, 'p'), t = gl.getAttribLocation(prog, 't');
+    gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(t); gl.vertexAttribPointer(t, 2, gl.FLOAT, false, 20, 12);
+    count = ids.length; built = mode;
+  }
+  function matrix(aspect) {
+    const f = 1 / Math.tan(fov * Math.PI / 360), n = 0.01, z = 10;
+    const P = [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0];
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // View = rotateX(pitch) * rotateY(yaw), column-major.
+    const V = [cy, sp * sy, -cp * sy, 0, 0, cp, sp, 0, sy, -sp * cy, cp * cy, 0, 0, 0, 0, 1];
+    const M = new Array(16).fill(0);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) M[j * 4 + i] += P[k * 4 + i] * V[j * 4 + k];
+    return M;
+  }
+  // Uploading an 8K frame to the GPU is the expensive part: only do it when the video actually produced a new frame
+  // (requestVideoFrameCallback), and only redraw when the frame or the view changed. Dragging a paused video is then free.
+  let newFrame = true, dirty = true, texW = 0, texH = 0, vfcOn = false;
+  const hasVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  function watchFrames() { if (!hasVFC || vfcOn) return; vfcOn = true; const cb = () => { if (!state.enabled) { vfcOn = false; return; } newFrame = true; preview.requestVideoFrameCallback(cb); }; preview.requestVideoFrameCallback(cb); }
+  for (const ev of ['seeked', 'loadeddata']) preview.addEventListener(ev, () => { newFrame = true; });
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    const w = canvas.clientWidth * devicePixelRatio | 0, h = canvas.clientHeight * devicePixelRatio | 0;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; if (fovAuto && w && h) fov = autoFov(w / h); }
+    if (!hasVFC && !preview.paused) newFrame = true;
+    if (preview.readyState < 2) return;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (newFrame) {
+      newFrame = false; dirty = true;
+      try {
+        const vw = preview.videoWidth, vh = preview.videoHeight;
+        if (vw !== texW || vh !== texH) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, preview); texW = vw; texH = vh; }
+        else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, preview);
+      } catch { return; }
+    }
+    if (!dirty) return;
+    dirty = false;
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'm'), false, matrix(w / Math.max(1, h)));
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+  }
+  const redraw = () => { dirty = true; };
+  function setEnabled(on, mode = state.mode) {
+    if (on && !gl && !init()) { castToast(L('This browser does not support the VR view.', '这个浏览器不支持 VR 视角。')); on = false; }
+    state.enabled = on; state.mode = mode;
+    playerDialog.classList.toggle('vr', on);
+    canvas.hidden = !on; $('vrMode').hidden = !on;
+    $('vrToggle').setAttribute('aria-pressed', String(on));
+    $('vrToggle').textContent = on ? L('Flat picture', '平面画面') : L('VR view', 'VR 视角');
+    $('vrMode').textContent = vrModeLabel(mode);
+    cancelAnimationFrame(raf);
+    if (on) { if (built !== mode) build(mode); yaw = 0; pitch = 0; fovAuto = true; fov = autoFov((canvas.clientWidth || 16) / (canvas.clientHeight || 9)); texW = texH = 0; newFrame = dirty = true; watchFrames(); frame(); }
+  }
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const k = fov / canvas.clientHeight * Math.PI / 180;
+    yaw = drag.yaw - (e.clientX - drag.x) * k; redraw();
+    pitch = Math.max(-1.5, Math.min(1.5, drag.pitch - (e.clientY - drag.y) * k));
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); fovAuto = false; fov =Math.max(30, Math.min(120, fov + Math.sign(e.deltaY) * 5)); redraw(); }, { passive: false });
+  canvas.addEventListener('dblclick', () => { preview.paused ? preview.play() : preview.pause(); });
+  return state;
+})();
+
+// Custom control bar (replaces native controls so it also works in VR view): seek bar with hover thumbnails,
+// volume, fullscreen, and keyboard shortcuts while the player is open.
+const playerBar = (() => {
+  const seek = $('pbSeek'), fill = $('pbFill'), buf = $('pbBuf'), knob = $('pbKnob'), hover = $('pbHover');
+  const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.max(0, Math.floor(s)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+  const toggle = () => { preview.paused ? preview.play().catch(() => {}) : preview.pause(); };
+  const jump = d => { if (isFinite(preview.duration)) preview.currentTime = Math.max(0, Math.min(preview.duration - 0.1, preview.currentTime + d)); };
+  function paint() {
+    const d = preview.duration, r = isFinite(d) && d > 0 ? preview.currentTime / d : 0;
+    fill.style.width = knob.style.left = (r * 100) + '%';
+    $('pbTime').textContent = fmt(preview.currentTime) + ' / ' + fmt(d);
+    $('pbPlay').textContent = preview.paused ? '▶' : '❚❚';
+    try { if (preview.buffered.length && d) buf.style.width = (preview.buffered.end(preview.buffered.length - 1) / d * 100) + '%'; } catch {}
+  }
+  for (const ev of ['timeupdate', 'play', 'pause', 'durationchange', 'progress', 'loadedmetadata']) preview.addEventListener(ev, paint);
+  preview.addEventListener('volumechange', () => { $('pbVol').value = preview.muted ? 0 : preview.volume; $('pbMute').textContent = preview.muted || !preview.volume ? '🔇' : '🔊'; });
+  let swallowClickUntil = 0;   // a swipe on the picture is not also a tap (play/pause)
+  preview.addEventListener('click', () => { if (performance.now() < swallowClickUntil) return; toggle(); });
+  $('pbPlay').addEventListener('click', toggle);
+  $('pbMute').addEventListener('click', () => { preview.muted = !preview.muted; });
+  $('pbVol').addEventListener('input', e => { preview.volume = +e.target.value; preview.muted = preview.volume === 0; });
+  $('pbFull').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : $('playerStage').requestFullscreen().catch(err => console.warn('fullscreen', err)); });
+  const ratioAt = e => { const r = seek.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const thumbCanvas = $('pbThumbCanvas'), tctx = thumbCanvas.getContext('2d');
+  let thumbEye = false, hoverT = -1;
+  let remoteThumb = null, remoteTimer = 0;
+  // Hover: the helper's nearest prefetched still at once, then the keyframe at the pointer once it stops for a moment.
+  // Each new position aborts the request for the previous one, so moving fast never piles up work on the disk.
+  let remoteCtrl = null;
+  function paintRemote(blob, t) {
+    if (!blob || !blob.size) return;
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); if (Math.abs(hoverT - t) > 5) return; const W = 192, H = 108, w = thumbEye ? img.width / 2 : img.width, k = Math.min(W / w, H / img.height);   // side-by-side VR: left eye only
+      tctx.fillStyle = '#000'; tctx.fillRect(0, 0, W, H); tctx.drawImage(img, 0, 0, w, img.height, (W - w * k) / 2, (H - img.height * k) / 2, w * k, img.height * k); };
+    img.src = url;
+  }
+  function remoteHover(t) {
+    clearTimeout(remoteTimer); if (remoteCtrl) remoteCtrl.abort(); remoteCtrl = new AbortController(); const sig = remoteCtrl.signal;
+    fetch(remoteThumb(t) + '&near=1', { signal: sig }).then(r => r.status === 200 ? r.blob() : null).then(b => paintRemote(b, t)).catch(() => {});
+    remoteTimer = setTimeout(() => {
+      fetch(remoteThumb(t), { signal: sig }).then(r => r.status === 200 ? r.blob() : null).then(b => paintRemote(b, t)).catch(() => {});
+    }, 150);
+  }
+  // Main-video seeks while dragging: one at a time, always to the latest pointer position (no pile-up of 8K seeks).
+  let dragging = false, seekBusy = false, seekWant = null, dragT = -1;
+  function seekMain(t) {
+    if (seekBusy) { seekWant = t; return; }
+    if (Math.abs(t - preview.currentTime) < 0.02) return;
+    seekBusy = true; preview.currentTime = t;
+  }
+  preview.addEventListener('seeked', () => { seekBusy = false; if (seekWant !== null) { const t = seekWant; seekWant = null; seekMain(t); } });
+  preview.addEventListener('emptied', () => { seekBusy = false; seekWant = null; });
+  seek.addEventListener('pointermove', e => {
+    const r = ratioAt(e), t = r * (preview.duration || 0);
+    hover.hidden = !isFinite(preview.duration);
+    hover.style.left = (r * 100) + '%';
+    $('pbHoverTime').textContent = fmt(t);
+    hoverT = t;
+    if (remoteThumb) remoteHover(t);
+    if (dragging) dragT = t;   // only the preview follows the pointer; the video jumps once, on release
+  });
+  seek.addEventListener('pointerleave', () => { if (!dragging) { hover.hidden = true; hoverT = -1; } });
+  seek.addEventListener('pointerdown', e => { dragging = true; seek.setPointerCapture(e.pointerId); if (isFinite(preview.duration)) seekMain(ratioAt(e) * preview.duration); });
+  const endDrag = e => { dragging = false; if (dragT >= 0) { seekMain(dragT); dragT = -1; } if (e.pointerType === 'touch') { hover.hidden = true; hoverT = -1; } };
+  seek.addEventListener('pointerup', endDrag);
+  seek.addEventListener('pointercancel', endDrag);
+  document.addEventListener('keydown', e => {
+    if (!playerDialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.matches('input[type=text],input[type=search],textarea')) return;
+    const k = e.key;
+    if (k === 'ArrowRight') jump(5); else if (k === 'ArrowLeft') jump(-5);
+    else if (k === ' ' || k === 'k' || k === 'K') toggle();
+    else if (k === 'ArrowUp') { preview.muted = false; preview.volume = Math.min(1, preview.volume + 0.1); }
+    else if (k === 'ArrowDown') preview.volume = Math.max(0, preview.volume - 0.1);
+    else if (k === 'm' || k === 'M') preview.muted = !preview.muted;
+    else if (k === 'f' || k === 'F') $('pbFull').click();
+    else if ((k === 'n' || k === 'N' || k === 'p' || k === 'P') && !e.repeat) playNeighbour(/n/i.test(k) ? 1 : -1);
+    else return;
+    e.preventDefault();
+  });
+  // Mouse side buttons -> -5 s / +5 s. Mouse drivers deliver them in different ways, so all three are handled and
+  // de-duplicated: (1) raw buttons 3/4, (2) BrowserBack/BrowserForward keys, (3) an actual history back/forward, caught
+  // with a three-entry history trap [back, here, forward] pushed while the player is open and re-centred after each use.
+  let lastSide = 0, diagTimer = 0;
+  const diag = msg => { const el = $('sideDiag'); el.textContent = msg; el.hidden = false; clearTimeout(diagTimer); diagTimer = setTimeout(() => { el.hidden = true; }, 2500); };
+  const side = d => { const now = performance.now(); if (now - lastSide < 250) return; lastSide = now; jump(d); diag(d > 0 ? L('+5 s', '快进 5 秒') : L('−5 s', '快退 5 秒')); };
+  // Alt+Left / Alt+Right is what many mouse drivers send for the side buttons.
+  window.addEventListener('keydown', e => {
+    if (!playerDialog.open) return;
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); side(e.key === 'ArrowRight' ? 5 : -5); return; }
+  }, true);
+  // Mouse wheel over the picture or control bar: volume ±5 % per notch.
+  $('playerStage').addEventListener('wheel', e => {
+    if (!playerDialog.open || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    const v = Math.max(0, Math.min(1, (preview.muted ? 0 : preview.volume) + (e.deltaY < 0 ? 0.05 : -0.05)));
+    preview.volume = Math.round(v * 100) / 100; preview.muted = preview.volume === 0;
+    diag(L('Volume ', '音量 ') + Math.round(preview.volume * 100) + '%');
+  }, { passive: false });
+  // Fullscreen: control bar fades out after 2.5 s without mouse movement.
+  let barTimer = 0;
+  const stage = $('playerStage');
+  stage.addEventListener('mousemove', () => { stage.classList.add('bar-on'); clearTimeout(barTimer); barTimer = setTimeout(() => stage.classList.remove('bar-on'), 2500); });
+  // Touch gestures on the picture (phones): swipe sideways = seek, up/down on the right half = volume,
+  // on the left half = brightness. In the Android app volume and brightness are the phone's own (LibraryApp bridge);
+  // in a plain browser they fall back to the video's volume and a darkening filter.
+  const tip = $('gestureTip'), app = window.LibraryApp && window.LibraryApp.setVolume ? window.LibraryApp : null;
+  let tipTimer = 0, g = null, cssLight = 1;
+  const showTip = s => { tip.textContent = s; tip.hidden = false; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 800); };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  preview.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    const r = preview.getBoundingClientRect();
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, w: r.width, h: r.height, right: e.clientX - r.left > r.width / 2, kind: '', target: null, start: 0 };
+  });
+  preview.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.kind) {
+      if (Math.hypot(dx, dy) < 14) return;
+      g.kind = Math.abs(dx) > Math.abs(dy) ? 'seek' : g.right ? 'volume' : 'light';
+      try { preview.setPointerCapture(e.pointerId); } catch {}
+      g.start = g.kind === 'seek' ? preview.currentTime : g.kind === 'volume' ? (app ? app.getVolume() : preview.muted ? 0 : preview.volume) : (app ? app.getBrightness() : cssLight);
+    }
+    if (g.kind === 'seek') {
+      const d = preview.duration; if (!isFinite(d) || !d) return;
+      const span = Math.min(d, 240);   // a full-width swipe moves up to 4 minutes
+      g.target = clamp(g.start + dx / g.w * span, 0, d - 0.5);
+      const diff = g.target - g.start;
+      showTip((diff < 0 ? '−' : '+') + fmt(Math.abs(diff)) + '　' + fmt(g.target) + ' / ' + fmt(d));
+    } else {
+      const v = clamp(g.start - dy / (g.h * 0.8), g.kind === 'light' ? 0.02 : 0, 1);
+      if (g.kind === 'volume') {
+        if (app) app.setVolume(v); else { preview.volume = v; preview.muted = v === 0; }
+        showTip(L('Volume ', '音量 ') + Math.round(v * 100) + '%');
+      } else {
+        if (app) app.setBrightness(v); else { cssLight = v; preview.style.filter = v < 1 ? 'brightness(' + v.toFixed(2) + ')' : ''; }
+        showTip(L('Brightness ', '亮度 ') + Math.round(v * 100) + '%');
+      }
+    }
+  });
+  const endGesture = e => {
+    if (!g || e.pointerId !== g.id) return;
+    if (g.kind) swallowClickUntil = performance.now() + 400;
+    if (g.kind === 'seek' && g.target != null && e.type === 'pointerup') seekMain(g.target);
+    g = null;
+  };
+  preview.addEventListener('pointerup', endGesture);
+  preview.addEventListener('pointercancel', endGesture);
+  const resetLight = () => { cssLight = 1; preview.style.filter = ''; if (app) app.setBrightness(-1); };
+  document.addEventListener('fullscreenchange', () => { stage.classList.add('bar-on'); clearTimeout(barTimer); barTimer = setTimeout(() => stage.classList.remove('bar-on'), 2500); });
+  const sideButton = e => playerDialog.open && (e.button === 3 || e.button === 4);
+  for (const type of ['mousedown', 'pointerdown', 'auxclick', 'pointerup']) window.addEventListener(type, e => { if (sideButton(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // Some mice deliver the side buttons only as auxclick (no mouseup), so both trigger the jump; side() de-duplicates.
+  for (const type of ['mouseup', 'auxclick']) window.addEventListener(type, e => { if (!sideButton(e)) return; e.preventDefault(); e.stopPropagation(); side(e.button === 4 ? 5 : -5); }, true);
+  window.addEventListener('keydown', e => {
+    if (!playerDialog.open || (e.key !== 'BrowserBack' && e.key !== 'BrowserForward')) return;
+    e.preventDefault(); e.stopPropagation(); side(e.key === 'BrowserForward' ? 5 : -5);
+  }, true);
+  let trap = false, settling = false;
+  // On a phone/TV (REMOTE) the system Back gesture/button closes the player: one history entry, popped by Back.
+  // On the PC the mouse side buttons seek ±5 s instead (three entries, the middle one is "here").
+  function armTrap() {
+    if (trap) return; trap = true;
+    if (REMOTE) { try { history.pushState({ pb: 'r' }, ''); } catch { trap = false; } return; }
+    settling = true;
+    try { history.pushState({ pb: 0 }, ''); history.pushState({ pb: 1 }, ''); history.pushState({ pb: 2 }, ''); history.back(); } catch { trap = false; }
+    setTimeout(() => { settling = false; }, 300);
+  }
+  function disarmTrap() { if (!trap) return; trap = false; try { history.go(REMOTE ? -1 : -2); } catch {} }
+  window.addEventListener('popstate', e => {
+    if (!trap) return; const s = e.state && e.state.pb;
+    if (REMOTE) { trap = false; if (playerDialog.open) playerDialog.close(); return; }
+    if (s === 1 || settling) return;
+    if (s === 0) { side(-5); history.forward(); } else if (s === 2) { side(5); history.back(); }
+    else { trap = false; } // left the player's history entirely
+  });
+  return {
+    load(vrEye, thumbFn) {
+      thumbEye = !!vrEye; remoteThumb = thumbFn; hoverT = -1;
+      tctx.fillStyle = '#000'; tctx.fillRect(0, 0, 192, 108); hover.hidden = true; paint(); armTrap();
+    },
+    unload() { clearTimeout(remoteTimer); if (remoteCtrl) remoteCtrl.abort(); remoteThumb = null; hover.hidden = true; disarmTrap(); resetLight(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); },
+  };
+})();
+
+function multiPickButton(video) {
+  const picked = multiSelection.has(video.id);
+  return `<button class="tag multi-pick" type="button" data-multi-pick="${esc(video.id)}" aria-pressed="${picked}" title="${picked ? L('Remove from grid', '移出四宫格') : L('Add to grid', '加入四宫格')}">${picked ? L('✓ Grid', '✓ 四宫格') : L('+ Grid', '+ 四宫格')}</button>`;
+}
+
+function refreshMultiSelection() {
+  const button = $('multiOpen');
+  $('multiFloat').hidden = multiSelection.size === 0;
+  button.textContent = L('Grid', '四宫格') + ` · ${multiSelection.size}` + (multiSelection.size > 4 ? `/${multiLimit}` : '');
+  $('multiFromPlayer').textContent = multiSelection.has(previewId) ? L('Open grid', '打开四宫格') : L('Add to grid', '加入四宫格');
+  for (const pick of document.querySelectorAll('[data-multi-pick]')) {
+    const selected = multiSelection.has(pick.dataset.multiPick);
+    pick.setAttribute('aria-pressed', String(selected));
+    pick.textContent = selected ? L('✓ Grid', '✓ 四宫格') : L('+ Grid', '+ 四宫格'); pick.title = selected ? L('Remove from grid', '移出四宫格') : L('Add to grid', '加入四宫格');
+  }
+}
+
+function restoreMultiSelection() {
+  if (!multiStorageAvailable) return;
+  try {
+    const paths = JSON.parse(localStorage.getItem(multiSelectionKey) || '[]');
+    if (!Array.isArray(paths)) return;
+    multiSelection.clear();
+    for (const id of paths.slice(0, multiLimit)) { const video = byVideo.get(id); if (video) multiSelection.set(id, {video, uri: fileUrl(id)}); }
+    refreshMultiSelection();
+  } catch { multiStorageAvailable = false; }
+}
+
+function saveMultiSelection() {
+  try {
+    localStorage.setItem(multiSelectionKey, JSON.stringify([...multiSelection.keys()]));
+  } catch { multiStorageAvailable = false; }
+  refreshMultiSelection();
+}
+
+function toggleMultiPick(id, addOnly = false) {
+  restoreMultiSelection();
+  if (multiSelection.has(id)) {
+    if (!addOnly) {
+      multiPositions.delete(id);
+      multiSelection.delete(id);
+    }
+  } else {
+    const video = byVideo.get(id); if (!video) return false;
+    const uri = fileUrl(id);
+    if (multiSelection.size === multiLimit) {
+      if (addOnly) playerDialog.close();
+      openMultiPlayer(L('Nine videos at most. Remove one before adding another.', '最多同时播放九部，请先移除一部再添加。'));
+      return false;
+    }
+    multiSelection.set(id, {video, uri});
+  }
+  saveMultiSelection();
+  return true;
+}
+
+function multiSlot(entry) {
+  if (!entry) return `<section class="multi-slot empty-slot">${L('Empty', '空位')}</section>`;
+  const {video} = entry;
+  const label = esc(video.title);
+  return `<section class="multi-slot" data-slot="${esc(video.id)}" data-ar="${video.width > 0 && video.height > 0 ? (video.width / video.height).toFixed(4) : ''}"><div class="multi-slot-head"><strong title="${label}">${label}</strong><button type="button" class="tag" data-multi-audio aria-pressed="true">${L('Sound', '声音')}</button><button type="button" class="tag" data-multi-remove>${L('Remove', '移除')}</button></div><video controls preload="metadata" playsinline aria-label="${label}"></video><p class="multi-slot-error" role="status" hidden>${L('The browser cannot play this format directly, but you can cast it to the TV.', '浏览器不能直接播放这个格式，可以投到电视上看。')}</p></section>`;
+}
+
+// Grid layout. Up to four landscape videos: the fixed 2x2 as always. Anything else (portrait videos, mixed, more
+// than four) is fitted to the space actually available, windowed or fullscreen: every way of splitting the videos
+// into rows (each row as wide as the area, its height following from the pictures in it) and into columns (the
+// same, turned 90 degrees) is tried, and the split where the pictures come out largest and most evenly sized wins
+// (largest harmonic mean of the picture areas). With at most nine videos that is some 40,000 candidates, a few milliseconds.
+function multiAspect(slot) {
+  const v = slot.querySelector('video');
+  return v && v.videoWidth ? v.videoWidth / v.videoHeight : (+slot.dataset.ar || 16 / 9);
+}
+function bestMultiLayout(aspects, W, H, head) {
+  const n = aspects.length, group = Array(n).fill(0);
+  let best = null;
+  const tryGroups = k => {
+    for (const byRows of [true, false]) {
+      // a band is a row (byRows) or a column; `along` is each picture's share of the band's length
+      const sums = Array(k).fill(0);
+      for (let i = 0; i < n; i++) sums[group[i]] += byRows ? aspects[i] : 1 / aspects[i];
+      let total = 0; for (const s of sums) total += 1 / s;
+      let score = 0; const cells = [];
+      const offset = Array(k).fill(0); let across = 0; const start = [];
+      for (let g = 0; g < k; g++) { start.push(across); across += 1 / sums[g] / total; }
+      for (let i = 0; i < n; i++) {
+        const g = group[i], thick = 1 / sums[g] / total, share = (byRows ? aspects[i] : 1 / aspects[i]) / sums[g];
+        const cell = byRows ? { x: offset[g], y: start[g], w: share, h: thick } : { x: start[g], y: offset[g], w: thick, h: share };
+        offset[g] += share;
+        const cw = cell.w * W, ch = Math.max(1, cell.h * H - head), pw = Math.min(cw, ch * aspects[i]);
+        score -= aspects[i] / (pw * pw);   // 1 / picture area: the smallest picture counts most, so none is left tiny
+        cells.push(cell);
+      }
+      if (!best || score > best.score + 1e-9) best = { score, cells };
+    }
+  };
+  // every split of the videos into groups, each split once (restricted growth strings)
+  const walk = (i, used) => { if (i === n) { tryGroups(used); return; } for (let g = 0; g <= used; g++) { group[i] = g; walk(i + 1, Math.max(used, g + 1)); } };
+  walk(0, 0);
+  return best.cells;
+}
+function layoutMulti() {
+  const box = $('multiSlots'), all = [...box.children], filled = all.filter(s => s.dataset.slot);
+  const aspects = filled.map(multiAspect);
+  const fitted = filled.length && (filled.length > 4 || aspects.some(a => a < 0.95));
+  box.classList.toggle('fitted', !!fitted);
+  for (const s of all) s.style.cssText = '';
+  if (!fitted) return;
+  const full = document.fullscreenElement === multiLayout, gap = full ? 0 : 2;
+  const W = box.clientWidth || 1200, H = box.clientHeight || 700;
+  const cells = bestMultiLayout(aspects, W, H, full ? 0 : 26);
+  for (const s of all) if (!s.dataset.slot) s.style.display = 'none';   // empty places would only take room
+  filled.forEach((s, i) => { const c = cells[i];
+    s.style.cssText = `position:absolute;left:${(c.x * 100).toFixed(3)}%;top:${(c.y * 100).toFixed(3)}%;width:calc(${(c.w * 100).toFixed(3)}% - ${c.x + c.w > 0.999 ? 0 : gap}px);height:calc(${(c.h * 100).toFixed(3)}% - ${c.y + c.h > 0.999 ? 0 : gap}px)`; });
+}
+new ResizeObserver(() => { if (multiDialog.open) layoutMulti(); }).observe($('multiSlots'));   // window resized, fullscreen entered or left
+
+function playMultiVideos() {
+  for (const video of $('multiSlots').querySelectorAll('video')) {
+    video.play().catch(error => {
+      if (video.error) video.nextElementSibling.hidden = false;
+      else if (error.name === 'NotAllowedError' && !$('multiStatus').textContent) {
+        $('multiStatus').textContent = L('The browser blocked playing with sound. Click “Play all”.', '浏览器拦截了有声自动播放，请点「全部播放」。');
+      }
+    });
+  }
+}
+
+function restoreMultiPosition(player, position) {
+  if (!(position > 0)) return;
+  if (player.readyState < HTMLMediaElement.HAVE_METADATA) {
+    player.addEventListener('loadedmetadata', () => restoreMultiPosition(player, position), {once:true});
+    return;
+  }
+  const time = Number.isFinite(player.duration) ? Math.min(position,player.duration) : position;
+  if (Math.abs(player.currentTime - time) > 0.1) player.currentTime = time;
+}
+
+function openMultiPlayer(status = '') {
+  restoreMultiSelection();
+  if (!multiSelection.size) return;
+  const entries = [...multiSelection.values()];
+  const slots = $('multiSlots');
+  const current = [...slots.querySelectorAll('[data-slot]')];
+  $('multiStatus').textContent = status;
+  if (current.length === entries.length && entries.every(({video}, index) => current[index].dataset.slot === video.id)) {
+    for (const [index, slot] of current.entries()) {
+      const path = entries[index].video.id;
+      restoreMultiPosition(slot.querySelector('video'), multiPositions.get(path));
+    }
+    if (!multiDialog.open) multiDialog.showModal();
+    return;
+  }
+  const reopening = entries.some(({video}) => multiPositions.has(video.id));
+  for (const slot of current) releaseMultiVideo(slot.querySelector('video'));
+  slots.innerHTML = Array.from({length:Math.max(4, entries.length)}, (_, index) => multiSlot(entries[index])).join('');
+  for (const [index, video] of [...slots.querySelectorAll('video')].entries()) {
+    const position = multiPositions.get(entries[index].video.id);
+    video.addEventListener('error', () => { video.nextElementSibling.hidden = false; });
+    video.addEventListener('loadedmetadata', layoutMulti);
+    video.addEventListener('volumechange', () => {
+      video.closest('[data-slot]').querySelector('[data-multi-audio]').setAttribute('aria-pressed', String(!video.muted));
+    });
+    video.src = entries[index].uri;
+    restoreMultiPosition(video, position);
+  }
+  if (!multiDialog.open) multiDialog.showModal();
+  layoutMulti();   // after the dialog is on screen: the fit depends on its real size
+  if (!reopening) playMultiVideos();
+}
+
+function releaseMultiVideo(video) {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+function rememberMultiPositions() {
+  for (const slot of $('multiSlots').querySelectorAll('[data-slot]')) {
+    const player = slot.querySelector('video');
+    const entry = multiSelection.get(slot.dataset.slot);
+    if (entry && player.readyState >= HTMLMediaElement.HAVE_METADATA && !player.seeking) {
+      multiPositions.set(entry.video.id, player.currentTime);
+    }
+    player.pause();
+  }
+  const selectedPaths = [...multiSelection.values()].map(({video}) => video.id);
+  try {
+    sessionStorage.setItem(multiPositionsKey, JSON.stringify(
+      selectedPaths.filter(path => multiPositions.has(path)).map(path => [path, multiPositions.get(path)])
+    ));
+  } catch {}
+}
+
+function returnToMultiSelection() {
+  rememberMultiPositions();
+  multiDialog.close();
+}
+
+$('multiReturn').addEventListener('click', returnToMultiSelection);
+multiDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  returnToMultiSelection();
+});
+window.addEventListener('pagehide', () => { if (multiDialog.open) rememberMultiPositions(); });
+$('multiOpen').addEventListener('click', () => openMultiPlayer());
+$('multiFromPlayer').addEventListener('click', () => {
+  if (!toggleMultiPick(previewId, true)) return;
+  playerDialog.close();
+  openMultiPlayer();
+});
+// Clear the whole selection at once; the picks can be taken back for a few seconds.
+function clearMulti() {
+  restoreMultiSelection();
+  const picks = [...multiSelection]; if (!picks.length) return;
+  for (const slot of $('multiSlots').querySelectorAll('[data-slot]')) releaseMultiVideo(slot.querySelector('video'));
+  $('multiSlots').innerHTML = ''; multiPositions.clear(); try { sessionStorage.removeItem(multiPositionsKey); } catch {}
+  multiSelection.clear(); saveMultiSelection();
+  if (multiDialog.open) multiDialog.close();
+  castToast(L('Cleared ' + N(picks.length, 'video', ''), '已清空 ' + picks.length + ' 部'));
+  const undo = document.createElement('button'); undo.textContent = L('Undo', '撤销');
+  undo.addEventListener('click', () => { restoreMultiSelection(); for (const [id, entry] of picks) if (multiSelection.size < multiLimit) multiSelection.set(id, entry); saveMultiSelection(); $('castToast').hidden = true; });
+  $('castToast').append(undo); clearTimeout(castToastTimer); castToastTimer = setTimeout(() => { $('castToast').hidden = true; }, 8000);
+}
+$('multiClear').addEventListener('click', clearMulti);
+$('multiFloatClear').addEventListener('click', clearMulti);
+// Cast the selection: this PC composes the videos into one picture for the TV. Each keeps its own position and its
+// The Sound switch. The TV has one timeline that starts at the earliest position; the others run ahead by a fixed offset.
+async function castMulti() {
+  restoreMultiSelection();
+  const open = multiDialog.open, entries = [...multiSelection.values()]; if (!entries.length) return;
+  const items = entries.map(({video}) => {
+    const v = open && $('multiSlots').querySelector(`[data-slot="${video.id}"] video`), ready = v && v.readyState >= 1;
+    const t = ready ? v.currentTime : multiPositions.get(video.id) || 0;
+    return { id: video.id, t: ready && v.duration - t < 2 ? 0 : t, on: !v || (!v.muted && v.volume > 0) };
+  });
+  const from = Math.floor(Math.min(...items.map(x => x.t)));
+  const id = items.length === 1 ? items[0].id : items.map(x => x.id + '@' + Math.round(x.t - from) + '@' + (x.on ? 1 : 0)).join('_');
+  if (await castMovie(id, from) && open) returnToMultiSelection();   // (closing pauses them here and keeps the positions)
+}
+$('multiCast').addEventListener('click', castMulti);
+$('multiFloatCast').addEventListener('click', castMulti);
+$('multiPlayAll').addEventListener('click', playMultiVideos);
+$('multiPauseAll').addEventListener('click', () => {
+  for (const video of $('multiSlots').querySelectorAll('video')) video.pause();
+});
+$('multiFullscreen').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === multiLayout) await document.exitFullscreen();
+    else await multiLayout.requestFullscreen();
+  } catch {
+    $('multiStatus').textContent = L('The browser did not go full screen.', '浏览器未能进入全屏。');
+  }
+});
+document.addEventListener('keydown', event => {
+  if (document.fullscreenElement !== multiLayout || event.key.toLowerCase() !== 'c' ||
+      event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+  event.preventDefault();
+  multiLayout.classList.toggle('multi-contain');
+});
+document.addEventListener('fullscreenchange', () => {
+  const fullscreen = document.fullscreenElement === multiLayout;
+  $('multiFullscreen').textContent = fullscreen ? L('Exit', '退出全屏') : L('Full screen', '全屏');
+  if (!fullscreen) multiLayout.classList.remove('multi-contain');
+  if (multiDialog.open) layoutMulti();   // the screen's shape differs from the window's: fit again
+});
+multiDialog.addEventListener('click', event => {
+  const slot = event.target.closest('[data-slot]');
+  if (!slot) return;
+  if (event.target.closest('[data-multi-audio]')) {
+    const video = slot.querySelector('video');
+    video.muted = !video.muted;
+  }
+  if (event.target.closest('[data-multi-remove]')) {
+    releaseMultiVideo(slot.querySelector('video'));
+    restoreMultiSelection();
+    const selected = multiSelection.get(slot.dataset.slot);
+    if (selected) multiPositions.delete(selected.video.id);
+    multiSelection.delete(slot.dataset.slot);
+    slot.outerHTML = multiSlot();
+    layoutMulti();
+    saveMultiSelection();
+    if (!$('multiSlots').querySelector('video')) multiDialog.close();
+  }
+});
+window.addEventListener('storage', event => {
+  if (event.key === multiSelectionKey || event.key === null) restoreMultiSelection();
+});
+window.addEventListener('pageshow', restoreMultiSelection);
+multiDialog.addEventListener('close', () => {
+  if (document.fullscreenElement === multiLayout) document.exitFullscreen().catch(() => {});
+});
+
+// ---------------------------------------------------------------- start
+loadLibrary().then(() => { restoreMultiSelection(); render(); if (LOCAL) admin('library').then(s => { if (s.scan.running || !s.folders.length) openSetup(); }).catch(() => {}); })
+  .catch(e => { $('content').innerHTML = '<p class="empty">' + L('The library does not open: ', '影片库打不开：') + esc(e.message) + '</p>'; });
+</script>
+</body>
+</html>

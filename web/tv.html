@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeReel</title>
+<script src="/lang.js"></script>
+<!--
+  TV page for Android TV / Google TV, opened by the app at /tv. Kept light on purpose:
+  - the computer sorts, filters and searches (/api/tv/*); this page only ever holds a few hundred small cards;
+  - no frameworks, no animations, shadows or blur; covers load lazily as they come near the screen;
+  - remote control: arrows move a geometric focus, OK opens/plays, Back closes the top layer (through history,
+    so the app's Back button works the same way).
+  Player: plays the file directly when the box can (hardware decoding), otherwise through the computer's
+  transcoding helper (/stream/frag, fragmented MP4 into Media Source Extensions), like the full page does.
+-->
+<style>
+html{font-size:calc(100vw / 60);background:#090a0c;color:#e8e8e8;font-family:system-ui,"Noto Sans CJK SC",sans-serif}
+body{margin:0;overflow:hidden}
+*{box-sizing:border-box}
+.layer{position:fixed;inset:0;background:#090a0c;overflow-y:auto;overflow-x:hidden;padding:1rem 1.6rem 3rem;scrollbar-width:none}
+.layer::-webkit-scrollbar{display:none}
+.f{outline:none}
+.f:focus{outline:.2rem solid #fff;outline-offset:.1rem}
+.top{display:flex;gap:.6rem;align-items:center;margin-bottom:.6rem}
+.top b{font-size:1.4rem;margin-right:1rem;color:#9fd0ff}
+.btn{border:0;border-radius:.4rem;padding:.45rem 1rem;font:inherit;font-size:.95rem;background:#1c2635;color:#e8e8e8}
+.btn:focus{background:#2f6fc7}
+.btn.play{background:#1d6b4f;font-size:1.1rem;padding:.6rem 1.6rem}
+.btn.play:focus{background:#2f9a6f}
+h2{font-size:1rem;margin:.9rem 0 .4rem;font-weight:600;color:#cfe0f5}
+h2 small{color:#7f93a8;font-weight:normal;margin-left:.5rem}
+.row{display:flex;gap:.6rem;overflow-x:auto;overflow-y:hidden;padding:.3rem .2rem;scrollbar-width:none;content-visibility:auto;contain-intrinsic-size:auto 9rem}
+.row::-webkit-scrollbar{display:none}
+.card{flex:0 0 11rem;width:11rem;border-radius:.35rem;background:#141820;overflow:hidden;position:relative}
+.card img{display:block;width:100%;height:7.4rem;object-fit:cover;background:#1a2230}
+.card .t{padding:.25rem .4rem .35rem;font-size:.72rem;line-height:1.25;height:2.2rem;overflow:hidden;color:#c9d4e0}
+.card .code{color:#9fd0ff;font-weight:600;margin-right:.3rem}
+.card .badge{position:absolute;top:.3rem;left:.3rem;background:#7b3fc4;color:#fff;font-size:.6rem;padding:.05rem .3rem;border-radius:.2rem}
+.card.more{display:grid;place-items:center;height:9.6rem;font-size:.95rem;color:#9fd0ff}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem}
+.grid .card{width:auto}
+.agrid{display:grid;grid-template-columns:repeat(8,1fr);gap:.6rem}
+.actor{background:#141820;border-radius:.35rem;overflow:hidden;text-align:center}
+.actor img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;background:#1a2230}
+.actor div{font-size:.7rem;padding:.25rem .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actor small{color:#7f93a8}
+.empty{color:#7f93a8;padding:2rem 0}
+.detail{display:flex;gap:1.4rem;margin-top:.6rem}
+.detail>img{width:26rem;max-height:20rem;object-fit:contain;align-self:flex-start;background:#141820;border-radius:.4rem}
+.detail h1{font-size:1.15rem;line-height:1.35;margin:0 0 .5rem}
+.meta{color:#9fb0c3;font-size:.85rem;margin:.2rem 0 .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.chip{border:0;border-radius:1rem;padding:.25rem .8rem;font:inherit;font-size:.8rem;background:#1c2635;color:#cfe0f5}
+.chip:focus{background:#2f6fc7;color:#fff}
+input.f{width:100%;font:inherit;font-size:1.1rem;padding:.6rem .8rem;border-radius:.4rem;border:.1rem solid #3d526b;background:#0f141b;color:#fff;margin:.4rem 0 .8rem}
+#player{position:fixed;inset:0;background:#000;z-index:50}
+#player video{width:100%;height:100%;object-fit:contain;background:#000}
+#osd{position:absolute;left:0;right:0;bottom:0;padding:1.2rem 2rem 1.4rem;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+#osd .ttl{font-size:1rem;margin-bottom:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{height:.35rem;background:#3a4452;border-radius:.2rem;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#6cb0ff}
+#osd .tm{display:flex;justify-content:space-between;font-size:.8rem;margin-top:.35rem;color:#cfd8e3}
+#gv,#still{position:absolute;inset:0;width:100%;height:100%}
+#still{object-fit:contain}
+#gv .cell{position:absolute;box-sizing:border-box}
+#gv .cell b{position:absolute;left:.4rem;top:.4rem;min-width:1.5rem;padding:.1rem .3rem;box-sizing:border-box;text-align:center;border-radius:.3rem;background:rgba(0,0,0,.7);font-size:.9rem}
+#gv .cell.on{outline:.2rem solid #6cb0ff;outline-offset:-.2rem}
+#gv .cell.on b{background:#6cb0ff;color:#06121f}
+#gv .cell p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:.3rem .5rem;background:rgba(0,0,0,.7);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gm{position:absolute;left:50%;bottom:6rem;transform:translateX(-50%);background:rgba(16,22,32,.95);border:1px solid #3d526b;border-radius:.7rem;padding:.8rem 1rem;z-index:2}
+#gm .h{font-size:.85rem;max-width:36rem;margin:0 0 .5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd8e3}
+#gm .r{display:flex;gap:.4rem;margin-top:.4rem;white-space:nowrap}
+#gm span{padding:.45rem .7rem;border-radius:.4rem;background:#223046;font-size:.9rem}
+#gm span.on{background:#6cb0ff;color:#06121f}
+#msg{z-index:1;position:absolute;top:40%;left:0;right:0;text-align:center;font-size:1.1rem;color:#fff;text-shadow:0 0 .4rem #000}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="player" class="hide"><video id="v" playsinline></video><canvas id="still" class="hide"></canvas><div id="gv" class="hide"></div><div id="msg"></div><div id="gm" class="hide"></div>
+  <div id="osd"><div class="ttl" id="osdTitle"></div><div id="bar"><i></i></div><div class="tm"><span id="tNow">0:00</span><span id="tHint"></span><span id="tAll">0:00</span></div></div>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = async (p) => { const r = await fetch('/api/tv/' + p, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+const img = src => src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="">` : '<img alt="">';
+
+// ---------------------------------------------------------------- layers (each one is a history entry)
+const layers = [];
+function push(el, onClose) {
+  document.body.append(el); layers.push({ el, onClose, last: null });
+  history.pushState({ depth: layers.length }, '');
+}
+// Back from the app (MainActivity): close the top layer; false at the home screen, so the app goes to the background
+window.__libBack = () => { if (layers.length > 1) { history.back(); return true; } return false; };
+function topLayer() { return layers[layers.length - 1]; }
+addEventListener('popstate', () => {
+  // Back: close layers above the history depth we landed on
+  const depth = (history.state && history.state.depth) || 1;
+  while (layers.length > Math.max(1, depth)) { const l = layers.pop(); if (l.onClose) l.onClose(); l.el.remove(); }
+  const t = topLayer(); if (t) focusIn(t.el, t.last);
+});
+function layer(html) { const el = document.createElement('div'); el.className = 'layer'; el.innerHTML = html; return el; }
+
+// ---------------------------------------------------------------- focus: nearest focusable element in the arrow's direction
+function focusIn(root, prefer) {
+  const el = (prefer && root.contains(prefer) && prefer) || root.querySelector('.f');
+  if (el) { el.focus({ preventScroll: true }); reveal(el); }
+}
+function reveal(el) { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+function move(dir) {
+  const t = topLayer(); if (!t) return;
+  const cur = document.activeElement && t.el.contains(document.activeElement) ? document.activeElement : null;
+  if (!cur) return focusIn(t.el);
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bestScore = Infinity;
+  // only look at the current row for left/right (cards scrolled out of view are still candidates)
+  const pool = (dir === 'l' || dir === 'r') && cur.parentElement.classList.contains('row') ? cur.parentElement.children : t.el.querySelectorAll('.f');
+  for (const el of pool) {
+    if (el === cur || !el.classList.contains('f')) continue;
+    const b = el.getBoundingClientRect(); if (!b.width) continue;
+    const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+    let main, side;
+    if (dir === 'r') { main = b.left - a.right + 1; side = Math.abs(by - ay); }
+    else if (dir === 'l') { main = a.left - b.right + 1; side = Math.abs(by - ay); }
+    else if (dir === 'd') { main = b.top - a.bottom + 1; side = Math.abs(bx - ax); }
+    else { main = a.top - b.bottom + 1; side = Math.abs(bx - ax); }
+    if (main < -a.height / 3) continue;   // not in that direction
+    const score = Math.max(0, main) + side * 2;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (best) { best.focus({ preventScroll: true }); reveal(best); t.last = best; best.dispatchEvent(new Event('focused', { bubbles: true })); }
+  else if (dir === 'u') { t.el.scrollTop = 0; }
+}
+addEventListener('keydown', e => {
+  if (!$('#player').classList.contains('hide')) return playerKey(e);
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  const dir = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key];
+  if (dir) {
+    if (typing && (dir === 'l' || dir === 'r')) return;   // move the caret
+    e.preventDefault(); move(dir); return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && !typing && document.activeElement && document.activeElement.classList.contains('f')) {
+    e.preventDefault(); document.activeElement.click();
+  }
+});
+
+// ---------------------------------------------------------------- cards and lists
+function cardHtml(v) {
+  return `<div class="card f" tabindex="0" data-id="${esc(v.id)}">${img(v.p)}${v.vr ? '<span class="badge">VR</span>' : ''}<div class="t">${v.code ? `<span class="code">${esc(v.code)}</span>` : ''}${esc(v.t)}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('.card[data-id]'); if (c) { openMovie(c.dataset.id); return; }
+  const m = e.target.closest('[data-list]'); if (m) { openList(m.dataset.list); return; }
+  const a = e.target.closest('[data-actor]'); if (a) { openList('actor:' + a.dataset.actor); return; }
+});
+
+// a paged grid: loads the next 30 when focus reaches the last two rows
+function openList(key) {
+  const el = layer(`<div class="top"><b>HomeReel</b><span id="lt"></span></div><div class="grid"></div><div class="empty hide">${L('No videos', '没有影片')}</div>`);
+  const grid = el.querySelector('.grid'); let offset = 0, total = Infinity, busy = false;
+  async function more() {
+    if (busy || offset >= total) return; busy = true;
+    try {
+      const r = await api('list?key=' + encodeURIComponent(key) + '&offset=' + offset);
+      total = r.total; offset += r.items.length;
+      el.querySelector('#lt').textContent = `${r.title} (${N(r.total, 'video', '部')})`;
+      grid.insertAdjacentHTML('beforeend', r.items.map(cardHtml).join(''));
+      el.querySelector('.empty').classList.toggle('hide', total > 0);
+      if (offset === r.items.length) focusIn(el);
+    } catch { el.querySelector('#lt').textContent = L('Loading failed. Press Back and try again.', '加载失败，按返回键重试'); }
+    busy = false;
+  }
+  el.addEventListener('focused', e => { const cards = grid.children, i = [...cards].indexOf(e.target); if (i >= cards.length - 10) more(); });
+  push(el); more();
+}
+
+// ---------------------------------------------------------------- home
+async function home() {
+  const el = layer(`<div class="top"><b>HomeReel</b><button class="btn f" id="hSearch">${L('Search', '搜索')}</button><button class="btn f" id="hActors">${L('People', '人物')}</button><button class="btn f" id="hShuffle">${L('Shuffle', '换一批随机')}</button><button class="btn f" data-lang>${L('中文', 'English')}</button></div><div id="rows"><div class="empty">${L('Loading…', '正在加载…')}</div></div>`);
+  document.body.append(el); layers.push({ el, last: null }); history.replaceState({ depth: 1 }, '');
+  el.querySelector('#hSearch').onclick = openSearch;
+  el.querySelector('#hActors').onclick = openActors;
+  el.querySelector('#hShuffle').onclick = async () => {
+    const r = await api('list?key=random:' + Date.now() % 1e9), row = el.querySelector('[data-row^="random"]');
+    if (row) { row.innerHTML = r.items.map(cardHtml).join(''); row.scrollLeft = 0; }
+  };
+  try {
+    const { rows } = await api('home');
+    el.querySelector('#rows').innerHTML = rows.map(r => `<h2>${esc(r.title)}<small>${N(r.total, 'video', '部')}</small></h2><div class="row" data-row="${esc(r.key)}">${r.items.map(cardHtml).join('')}${r.total > r.items.length ? `<div class="card more f" tabindex="0" data-list="${esc(r.key)}">${L(`All ${r.total} ›`, `全部 ${r.total} 部 ›`)}</div>` : ''}</div>`).join('');
+    focusIn(el, el.querySelector('.row .card'));
+  } catch { el.querySelector('#rows').innerHTML = `<div class="empty">${L('Cannot reach HomeReel on the computer.', '连不上电脑上的 HomeReel。')}</div>`; }
+}
+
+// ---------------------------------------------------------------- search and actors
+function openSearch() {
+  const el = layer(`<div class="top"><b>HomeReel</b><span>${L('Search titles, people, tags, folders', '搜索片名、人物、标签、文件夹')}</span></div><input class="f" id="q" type="search" enterkeyhint="search" autocomplete="off"><div class="grid"></div><div class="empty hide">${L('Nothing found', '没有找到')}</div>`);
+  const q = el.querySelector('#q'), grid = el.querySelector('.grid'); let timer = 0, seq = 0;
+  const run = async () => {
+    const my = ++seq, text = q.value.trim(); if (!text) { grid.innerHTML = ''; return; }
+    const r = await api('list?key=' + encodeURIComponent('search:' + text)); if (my !== seq) return;
+    grid.innerHTML = r.items.map(cardHtml).join(''); el.querySelector('.empty').classList.toggle('hide', r.total > 0);
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 500); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); run().then(() => { q.blur(); focusIn(el, grid.querySelector('.card')); }); } });
+  push(el); q.focus();
+}
+function openActors() {
+  const el = layer(`<div class="top"><b>HomeReel</b><span id="at">${L('People', '人物')}</span></div><div class="agrid"></div>`);
+  const grid = el.querySelector('.agrid'); let offset = 0, total = Infinity, busy = false;
+  async function more() {
+    if (busy || offset >= total) return; busy = true;
+    let r; try { r = await api('actors?offset=' + offset); } catch { busy = false; return; }   // try again on the next move
+    total = r.total; offset += r.items.length;
+    el.querySelector('#at').textContent = L(`People (${r.total}, most videos first)`, `人物（${r.total} 位，按影片数排列）`);
+    grid.insertAdjacentHTML('beforeend', r.items.map(a => `<div class="actor f" tabindex="0" data-actor="${esc(a.name)}">${img(a.photo)}<div>${esc(a.name)} <small>${a.count}</small></div></div>`).join(''));
+    if (offset === r.items.length) focusIn(el);
+    busy = false;
+  }
+  el.addEventListener('focused', e => { const i = [...grid.children].indexOf(e.target); if (i >= grid.children.length - 16) more(); });
+  push(el); more();
+}
+
+// ---------------------------------------------------------------- movie detail
+let openingMovie = '';
+async function openMovie(id) {
+  if (openingMovie === id) return;   // OK pressed twice: one detail page
+  openingMovie = id;
+  let m; try { m = await api('movie?id=' + encodeURIComponent(id)); } catch { return; } finally { openingMovie = ''; }
+  const mins = m.runtime ? L(m.runtime + ' min', m.runtime + ' 分钟') : '';
+  const el = layer(`<div class="detail">${img(m.poster)}<div style="flex:1;min-width:0">
+    <h1>${m.code ? `<span style="color:#9fd0ff">${esc(m.code)}</span> ` : ''}${esc(m.title)}</h1>
+    <div class="meta">${[m.region, m.date, mins, m.resolution, m.maker, m.vr ? 'VR' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+    <button class="btn play f" id="play">▶ ${L('Play', '播放')}</button>
+    ${m.actors.length ? `<h2>${L('People', '人物')}</h2><div class="chips">${m.actors.map(a => `<button class="chip f" data-actor="${esc(a.name)}">${esc(a.name)}</button>`).join('')}</div>` : ''}
+    ${m.categories.length ? `<h2>${L('Tags', '标签')}</h2><div class="chips">${m.categories.map(c => `<button class="chip f" data-list="cat:${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+  </div></div>`);
+  el.querySelector('#play').onclick = () => play(m);
+  push(el); focusIn(el, el.querySelector('#play'));
+}
+
+// ---------------------------------------------------------------- player
+const video = $('#v'), player = $('#player');
+let cur = null, mode = '', osdTimer = 0, pendingSeek = null, seekTimer = 0, info = null;
+const fmt = s => { s = Math.max(0, s | 0); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const duration = () => (info && info.duration) || (isFinite(video.duration) ? video.duration : 0);
+function osd(show = true) {
+  $('#osd').classList.toggle('hide', !show); clearTimeout(osdTimer);
+  if (show && !video.paused) osdTimer = setTimeout(() => $('#osd').classList.add('hide'), 3500);
+  paintOsd();
+}
+function paintOsd() {
+  const d = duration(), t = pendingSeek != null ? pendingSeek : video.currentTime;
+  $('#bar i').style.width = d ? (t / d * 100).toFixed(2) + '%' : '0';
+  $('#tNow').textContent = fmt(t); $('#tAll').textContent = fmt(d);
+}
+video.addEventListener('timeupdate', () => { if (!$('#osd').classList.contains('hide')) paintOsd(); });
+video.addEventListener('playing', () => { $('#msg').textContent = ''; $('#still').classList.add('hide'); if (G) G.wait = null; osd(true); });
+video.addEventListener('pause', () => osd(true));
+video.addEventListener('waiting', () => { $('#msg').textContent = L('Buffering…', '缓冲中…'); });
+video.addEventListener('ended', () => { if (G && !G.focus) exitPlayer(); else history.back(); });
+// Seek timing for the phone/TV service's log: from the jump until the picture moves again (or 30 s).
+(v => { let s = null;
+  v.addEventListener('seeking', () => { s = { t0: performance.now(), to: Math.round(v.currentTime), stalls: 0 }; });
+  v.addEventListener('waiting', () => { if (s) s.stalls++; });
+  const done = () => { if (!s || v.paused || v.readyState < 3) return; const ms = Math.round(performance.now() - s.t0), x = s; s = null;
+    fetch('/api/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'seek', ms, to: x.to, src: (v.currentSrc || '').split('/stream/')[1]?.split('?')[0] || '', w: v.videoWidth, h: v.videoHeight, page: 'tv-web' }) }).catch(() => {}); };
+  v.addEventListener('playing', done); v.addEventListener('timeupdate', done);
+})(video);
+
+video.addEventListener('error', () => {
+  if (!cur) return;
+  if (mode === 'direct' && video.currentTime < 1) { startStream(); return; }   // the box cannot decode it: let the computer convert it
+  $('#msg').textContent = L('Playback failed. Check that the computer is on and the drive with the video is available.', '播放出错。请确认电脑开着、视频所在硬盘能打开。');
+});
+
+let playerDepth = 0;   // where the player's own entry is in the history (a grid's menu / single view lie above it)
+async function play(m, t = 0) {
+  if (!player.classList.contains('hide')) { await dropAbove(); stopMedia(); }   // already playing (a new cast): replace it in place
+  if (player.classList.contains('hide')) { const el = document.createElement('div'); el.className = 'layer hide'; push(el, stop); playerDepth = layers.length; }   // a history entry for Back
+  G = m.grid ? newGrid(m.id) : null; gridHide();
+  openMedia(m, t);
+}
+function openMedia(m, t) {
+  cur = m; info = null; pendingSeek = null; startAt = t;
+  $('#tHint').textContent = m.grid ? L('Arrows choose a video, then OK: skip or watch just that one', '方向键选一部，再按 OK：单独快进、只看这部') : L('OK pause · ◀ ▶ skip 10 s', 'OK 暂停 · ◀ ▶ 快退/快进 10 秒') + (G && G.focus ? L(' · Back returns to the grid', ' · 返回键回到多画面') : '');
+  $('#osdTitle').textContent = (m.code ? m.code + '  ' : '') + m.title; $('#msg').textContent = L('Opening…', '正在打开…');
+  player.classList.remove('hide');
+  if (m.stream) startStream();
+  else if (nativeOk()) { mode = 'native'; playNative(m, t); }
+  else { mode = 'direct'; video.src = '/stream/file?id=' + encodeURIComponent(m.id); video.play().catch(() => {}); }
+  report();
+}
+let startAt = 0;
+// In the app on the TV: files the box plays directly go to the native player (true 4K, HDR, matched frame rate).
+// localStorage hrNative=0 turns it off. It reports back here: closed (Back) / ended / failed.
+const nativeOk = () => !!(window.LibraryApp && LibraryApp.nativePlay) && localStorage.getItem('hrNative') !== '0';
+// the computer reads the file's frame rate (cached after the first time; at most 3 s), so the TV can switch to it
+async function playNative(m, t) {
+  let fps = 0;
+  try { const c = new AbortController(), k = setTimeout(() => c.abort(), 3000); fps = (await (await fetch('/stream/info?thumbs=0&id=' + encodeURIComponent(m.id), { signal: c.signal })).json()).fps || 0; clearTimeout(k); } catch {}
+  if (cur !== m) return;
+  if (!LibraryApp.nativePlay(JSON.stringify({ url: location.origin + '/stream/file?id=' + encodeURIComponent(m.id), title: $('#osdTitle').textContent, t, id: m.id, fps }))) { mode = 'direct'; video.src = '/stream/file?id=' + encodeURIComponent(m.id); video.play().catch(() => {}); return; }
+  diagLater();
+}
+const nst = () => { try { return JSON.parse(LibraryApp.nativeState()); } catch { return {}; } };
+window.__nativeEvent = (type, d) => {
+  if (!cur || mode !== 'native' || (d && d.id && d.id !== cur.id)) return;
+  if (type === 'failed' && (!d || !(d.t >= 1))) { mode = ''; startStream(); return; }   // startAt is kept: resume where it was cast   // the box cannot decode it: the computer converts it
+  if (G && G.focus && d && d.t > 0) G.focus.last = d.t;
+  history.back();   // closed or ended: leave the player layer (Back on the remote was taken by the native player)
+};
+video.addEventListener('loadedmetadata', () => { if (mode === 'direct' && startAt > 0) { video.currentTime = startAt; startAt = 0; } });
+function stopMedia() {
+  const id = cur && cur.id; cur = null; gen++; if (ctrl) ctrl.abort();
+  if (mode === 'native') LibraryApp.nativeControl('close', 0);
+  video.pause(); video.removeAttribute('src'); video.load();
+  if (mode === 'stream' && id) fetch('/stream/release?id=' + encodeURIComponent(id)).catch(() => {});
+  mode = ''; clearTimeout(osdTimer); clearTimeout(seekTimer);
+}
+function stop() { G = null; gridHide(); $('#still').classList.add('hide'); stopMedia(); player.classList.add('hide'); report(); }
+
+// transcoded stream: same protocol as the full page (a fresh MediaSource for each jump outside the buffer)
+let ms = null, sb = null, ctrl = null, queue = [], gen = 0;
+const ranges = () => { const out = []; try { const b = sb.buffered; for (let i = 0; i < b.length; i++) out.push([b.start(i), b.end(i)]); } catch {} return out; };
+const ahead = () => { const t = video.currentTime, r = ranges().find(([s, e]) => s <= t + .3 && e >= t); return r ? r[1] - t : 0; };
+function pump() { if (!sb || sb.updating || !queue.length) return; try { sb.appendBuffer(queue[0]); queue.shift(); } catch (e) { if (!trim()) setTimeout(pump, 500); } }
+function trim() {   // keep the buffer small on the box: ~15 s behind, 60 s ahead
+  if (!sb || sb.updating) return false; const t = video.currentTime;
+  for (const [s, e] of ranges()) { if (s < t - 15) { sb.remove(s, Math.min(e, t - 15)); return true; } if (e > t + 60 && e - Math.max(s, t + 60) > 1) { sb.remove(Math.max(s, t + 60), e); return true; } }
+  return false;
+}
+async function startStream() {
+  mode = 'stream'; $('#msg').textContent = cur.grid ? L('The computer is composing the grid…', '电脑正在拼接画面…') : L('The computer is converting the video…', '电脑正在转换格式…');
+  const my = cur;
+  try { info = await (await fetch('/stream/info?id=' + encodeURIComponent(cur.id))).json(); } catch { info = null; }
+  if (cur !== my) return;
+  if (!info || !info.duration || !window.MediaSource || !MediaSource.isTypeSupported(info.mime)) { $('#msg').textContent = L('This video cannot be played on the TV.', '这个视频没法在电视上播放。'); return; }
+  if (G && cur.grid) gridReady(info);
+  streamFrom(startAt); startAt = 0;
+}
+async function streamFrom(t) {
+  if (G && cur.grid) G.wait = t;
+  const my = ++gen; if (ctrl) ctrl.abort(); ctrl = new AbortController(); queue = [];
+  if (msUrl) URL.revokeObjectURL(msUrl);
+  ms = new MediaSource(); video.src = msUrl = URL.createObjectURL(ms);
+  await new Promise(r => ms.addEventListener('sourceopen', r, { once: true })); if (my !== gen) return;
+  sb = ms.addSourceBuffer(info.mime);
+  sb.addEventListener('updateend', () => { const r = ranges(); if (r.length && video.currentTime < r[0][0] && r[0][0] - video.currentTime < 20) video.currentTime = r[0][0] + .01; if (!trim()) pump(); });
+  ms.duration = info.duration; video.currentTime = t; video.play().catch(() => {});
+  try {
+    const rd = (await fetch(`/stream/frag?id=${encodeURIComponent(cur.id)}&t=${t.toFixed(2)}`, { signal: ctrl.signal })).body.getReader();
+    while (my === gen) {
+      while (my === gen && ahead() > 45) await new Promise(r => setTimeout(r, 500));
+      const { value, done } = await rd.read();
+      if (my !== gen) break;
+      if (done) {   // the whole rest has arrived: mark the end, so the video reaches "ended" instead of buffering forever
+        const mine = ms;
+        for (let i = 0; i < 100 && my === gen && (queue.length || sb.updating); i++) await new Promise(r => setTimeout(r, 100));
+        if (my === gen && mine.readyState === 'open' && !queue.length && !sb.updating) { try { mine.endOfStream(); } catch {} }
+        break;
+      }
+      queue.push(value); pump();
+    }
+  } catch {}
+}
+let msUrl = '';
+
+// ---------------------------------------------------------------- a grid: the computer composes 2-9 videos into one stream
+// Each video shows (stream time + its own offset). Moving one video alone means asking for a new stream with another offset
+// for it; the others continue where they are. Watching one alone plays the original file, the others stay where they were.
+let G = null;   // {tiles:[{id, off, on, title, d, m, cell}], sel, wait, focus, move:{id, to}}
+const newGrid = id => ({ sel: 0, wait: null, focus: null, move: null, tiles: id.split('_').map(p => { const [v, off, on] = p.split('@'); return { id: v, off: +off, on: on === '1', title: '', d: 0, m: null, cell: null }; }) });
+const gridT = () => G.wait != null ? G.wait : video.currentTime;
+const tilePos = x => { const p = G.focus ? G.focus.pos.get(x.id) : gridT() + x.off; return x.d ? Math.min(p, x.d) : p; };
+const tileOf = v => G && G.tiles.find(x => x.id === v);
+const soloId = () => { const on = G.tiles.filter(x => x.on); return on.length === 1 ? on[0].id : ''; };
+function gridReady(inf) {
+  G.tiles = G.tiles.filter(x => inf.cells.some(k => k.id === x.id));   // (a file that is gone was left out by the computer)
+  const g = G;
+  for (const x of G.tiles) { const k = inf.cells.find(k => k.id === x.id); x.cell = k; x.d = k.d;
+    if (!x.m) api('movie?id=' + x.id).then(m => { x.m = m; x.title = (m.code ? m.code + ' ' : '') + m.title; if (G === g) { paintGrid(); report(); } }).catch(() => {}); }
+  G.sel = Math.min(G.sel, G.tiles.length - 1); paintGrid();
+}
+// ask for a new stream: pos = Map id -> position
+function regrid(pos) {
+  const T = gridT(), offs = G.tiles.map(x => Math.round(pos.get(x.id) - T)), min = Math.max(-T, Math.min(...offs));
+  G.tiles.forEach((x, i) => { x.off = Math.max(0, offs[i] - min); });
+  const old = cur && cur.grid ? cur.id : '', id = G.tiles.map(x => x.id + '@' + x.off + '@' + (x.on ? 1 : 0)).join('_');
+  if (old) { freeze(); gen++; if (ctrl) ctrl.abort(); video.pause(); if (old !== id) fetch('/stream/release?id=' + encodeURIComponent(old)).catch(() => {}); }
+  G.wait = Math.max(0, T + min); clearTimeout(seekTimer); pendingSeek = null;
+  openMedia({ id, title: N(G.tiles.length, '', '部同时播放', 'videos at once'), stream: true, grid: true }, G.wait);
+}
+const positions = () => new Map(G.tiles.map(x => [x.id, tilePos(x)]));
+// keep the last picture on screen while the computer prepares the new stream
+function freeze() {
+  if (video.readyState < 2 || !video.videoWidth) return;
+  try { const s = $('#still'); s.width = 1280; s.height = 720; s.getContext('2d').drawImage(video, 0, 0, 1280, 720); s.classList.remove('hide'); } catch {}
+}
+// one video alone: presses are added up, then applied once
+let moveTimer = 0;
+function moveTile(x, to, wait) {
+  if (!G || G.focus) return;
+  if (G.move && G.move.id !== x.id) applyMove();
+  G.move = { id: x.id, to: Math.max(0, Math.min((x.d || 1e6) - 2, to)) }; showGrid(); clearTimeout(moveTimer); moveTimer = setTimeout(applyMove, wait);
+}
+function applyMove() {
+  clearTimeout(moveTimer); if (!G || !G.move || G.focus) return;
+  const pos = positions(); pos.set(G.move.id, G.move.to); G.move = null; regrid(pos);
+}
+const moveBy = (x, by, wait = 900) => moveTile(x, (G.move && G.move.id === x.id ? G.move.to : tilePos(x)) + by, wait);
+function solo(x) {   // hear only this one; again: hear all
+  const only = soloId() === x.id; if (G.focus) return;
+  const pos = positions(); if (G.move) { pos.set(G.move.id, G.move.to); G.move = null; clearTimeout(moveTimer); }
+  for (const y of G.tiles) y.on = only || y === x; regrid(pos);
+}
+async function focusTile(x) {
+  if (G.focus || G.busy) return; const g = G; g.busy = true;
+  try {
+    if (G.move) { const mv = G.move; G.move = null; clearTimeout(moveTimer); if (tileOf(mv.id)) { const p = positions(); p.set(mv.id, mv.to); g.held = p; } }
+    const pos = g.held || positions(); g.held = null; video.pause();
+    await dropAbove(); const m = x.m || await api('movie?id=' + x.id); if (G !== g) return;
+    const at = pos.get(x.id), start = x.d && at > x.d - 5 ? 0 : at;
+    pos.set(x.id, start); stopMedia(); G.focus = { id: x.id, pos }; gridHide(); $('#still').classList.add('hide');
+    const el = document.createElement('div'); el.className = 'layer hide'; push(el, () => unfocus(g));
+    openMedia(m, start);
+  } catch { video.play().catch(() => {}); } finally { g.busy = false; }
+}
+function singlePos() { const t = mode === 'native' ? +nst().t || (G && G.focus && G.focus.last) || 0 : (pendingSeek != null ? pendingSeek : video.currentTime); return startAt > 0 && t < 1 ? startAt : t; }
+let quitting = false;
+function unfocus(g) {   // Back from the single view: the grid goes on, this video at the position reached
+  if (G !== g || !g.focus || quitting) return;
+  const t = singlePos() || g.focus.last || g.focus.pos.get(g.focus.id), pos = g.focus.pos; pos.set(g.focus.id, t);
+  stopMedia(); g.focus = null; startAt = 0;
+  const min = Math.min(...pos.values()); g.wait = min; for (const x of g.tiles) x.off = 0; regrid(pos);
+}
+// leave the menu / single view above the player's own history entry, or the player as a whole
+function goBack(n) { return new Promise(r => { if (n <= 0) return r(); quitting = true; const done = () => { clearTimeout(k); removeEventListener('popstate', done); quitting = false; r(); }, k = setTimeout(done, 1000); addEventListener('popstate', done); history.go(-n); }); }
+const dropAbove = () => goBack(layers.length - playerDepth);
+const exitPlayer = () => goBack(layers.length - playerDepth + 1);
+
+// the frame around the chosen video, all numbers, and its menu
+let gridTimer = 0, menu = null;
+const gridShown = () => !$('#gv').classList.contains('hide');
+function gridHide() { clearTimeout(gridTimer); $('#gv').classList.add('hide'); menu = null; $('#gm').classList.add('hide'); }
+function showGrid() {
+  if (!G || G.focus || !G.tiles[0].cell) return; $('#gv').classList.remove('hide'); paintGrid(); clearTimeout(gridTimer);
+  if (!menu) gridTimer = setTimeout(() => { if (!menu) $('#gv').classList.add('hide'); }, 6000);
+}
+function paintGrid() {
+  if (!G || G.focus || !gridShown()) return;
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080), ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
+  $('#gv').innerHTML = G.tiles.map((x, i) => { if (!x.cell) return ''; const k = x.cell, on = i === G.sel, mv = G.move && G.move.id === x.id;
+    return `<div class="cell${on ? ' on' : ''}" style="left:${ox + k.x * s}px;top:${oy + k.y * s}px;width:${k.w * s}px;height:${k.h * s}px"><b>${i + 1}</b>${on || mv ? `<p>${mv ? '→ ' : ''}${fmt(mv ? G.move.to : tilePos(x))} / ${fmt(x.d)}　${esc(x.title)}</p>` : ''}</div>`; }).join('');
+}
+setInterval(() => { if (G && gridShown()) paintGrid(); }, 1000);
+function mark(i) { G.sel = i; showGrid(); }
+function moveSel(dir) {
+  const a = G.tiles[G.sel].cell, ax = a.x + a.w / 2, ay = a.y + a.h / 2; let best = -1, score = Infinity;
+  G.tiles.forEach((x, i) => { if (i === G.sel) return; const b = x.cell, dx = b.x + b.w / 2 - ax, dy = b.y + b.h / 2 - ay;
+    const main = dir === 'ArrowRight' ? dx : dir === 'ArrowLeft' ? -dx : dir === 'ArrowDown' ? dy : -dy, side = Math.abs(dir === 'ArrowRight' || dir === 'ArrowLeft' ? dy : dx);
+    if (main > 20 && side <= main * 2 && main + side * 2 < score) { score = main + side * 2; best = i; } });
+  mark(best < 0 ? G.sel : best);
+}
+function openMenu() {
+  const x = G.tiles[G.sel], act = f => () => { f(); paintMenu(); };
+  menu = { r: 0, c: 0, x, rows: [
+    [[L('Watch only this', '只看这部'), () => { closeMenu(true); focusTile(x); }], [L('−5 min', '−5 分'), act(() => moveBy(x, -300))], [L('−30 s', '−30 秒'), act(() => moveBy(x, -30))], [L('+30 s', '+30 秒'), act(() => moveBy(x, 30))], [L('+5 min', '+5 分'), act(() => moveBy(x, 300))], [() => soloId() === x.id ? L('Hear all', '全部出声') : L('Hear only this', '只听这部'), act(() => solo(x))]],
+    [[() => video.paused ? L('Resume all', '全部继续') : L('Pause all', '全部暂停'), () => { video.paused ? video.play().catch(() => {}) : video.pause(); setTimeout(paintMenu, 50); }], [L('All −30 s', '全部 −30 秒'), act(() => seekBy(-30))], [L('All +30 s', '全部 +30 秒'), act(() => seekBy(30))], [L('All +5 min', '全部 +5 分'), act(() => seekBy(300))]]] };
+  const el = document.createElement('div'); el.className = 'layer hide'; push(el, () => { menu = null; $('#gm').classList.add('hide'); if (G && !quitting) showGrid(); });
+  showGrid(); paintMenu();
+}
+function closeMenu(stay) { if (!stay) history.back(); else { menu = null; $('#gm').classList.add('hide'); } }
+function paintMenu() {
+  if (!menu) return; $('#gm').classList.remove('hide');
+  $('#gm').innerHTML = `<div class="h">${L('Video ' + (G.sel + 1), '第 ' + (G.sel + 1) + ' 部')} · ${esc(menu.x.title)}</div>` + menu.rows.map((r, i) => `<div class="r">${r.map((b, j) => `<span class="${i === menu.r && j === menu.c ? 'on' : ''}">${typeof b[0] === 'function' ? b[0]() : b[0]}</span>`).join('')}</div>`).join('');
+}
+// true: the key was for the grid
+function gridKey(k) {
+  if (!G || G.focus || !G.tiles[0] || !G.tiles[0].cell) return false;
+  const arrow = /^Arrow/.test(k), ok = k === 'Enter' || k === ' ';
+  if (menu) {
+    if (k === 'ArrowLeft') menu.c = Math.max(0, menu.c - 1); else if (k === 'ArrowRight') menu.c = Math.min(menu.rows[menu.r].length - 1, menu.c + 1);
+    else if (arrow) { menu.r = k === 'ArrowDown' ? 1 : 0; menu.c = Math.min(menu.c, menu.rows[menu.r].length - 1); }
+    else if (ok) { menu.rows[menu.r][menu.c][1](); return true; } else return false;
+    paintMenu(); return true;
+  }
+  if (arrow) { gridShown() ? moveSel(k) : showGrid(); osd(true); return true; }
+  if (ok && gridShown()) { openMenu(); return true; }
+  if (k === 'MediaFastForward' || k === 'MediaRewind') { if (!gridShown()) return false; moveBy(G.tiles[G.sel], k === 'MediaRewind' ? -30 : 30); return true; }
+  return false;
+}
+
+// seeking: presses are added up, then applied once (each jump outside the buffer restarts the computer's converter)
+function seekBy(sec) {
+  const d = duration(); if (!d) return;
+  pendingSeek = Math.min(d - 1, Math.max(0, (pendingSeek != null ? pendingSeek : video.currentTime) + sec));
+  osd(true); clearTimeout(seekTimer);
+  seekTimer = setTimeout(() => {
+    const t = pendingSeek; pendingSeek = null; if (t == null) return;
+    if (mode === 'stream' && !ranges().some(([s, e]) => s <= t && e > t + .5)) streamFrom(t);
+    else video.currentTime = t;
+  }, 700);
+}
+// a final position from a remote bar: applied at once (no adding-up wait)
+function seekTo(t) {
+  const d = duration(); if (!d) return;
+  t = Math.min(d - 1, Math.max(0, t)); clearTimeout(seekTimer); pendingSeek = null; osd(true);
+  if (mode === 'stream' && !ranges().some(([s, e]) => s <= t && e > t + .5)) streamFrom(t); else video.currentTime = t;
+}
+function playerKey(e) {
+  const k = e.key;
+  if (gridKey(k)) { e.preventDefault(); return; }
+  if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause') { e.preventDefault(); video.paused ? video.play().catch(() => {}) : video.pause(); }
+  else if (k === 'MediaPlay') { e.preventDefault(); video.play().catch(() => {}); }
+  else if (k === 'MediaPause') { e.preventDefault(); video.pause(); }
+  else if (k === 'ArrowRight' || k === 'MediaFastForward') { e.preventDefault(); seekBy(e.repeat ? 30 : 10); }
+  else if (k === 'ArrowLeft' || k === 'MediaRewind') { e.preventDefault(); seekBy(e.repeat ? -30 : -10); }
+  else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); osd(true); }
+}
+
+// ---------------------------------------------------------------- casting: phones and the PC send movies here
+// The computer holds each request up to 25 s (long poll): one idle connection, no polling traffic.
+async function castLoop() {
+  for (;;) {
+    try {
+      // 40 s limit: after the computer slept or the service restarted, a silent dead connection is dropped and renewed
+      const r = await fetch('/api/cast/wait', { cache: 'no-store', signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(40000) : undefined });
+      if (!r.ok) { await new Promise(s => setTimeout(s, 20000)); continue; }
+      const c = await r.json();
+      if (c.type === 'play') {
+        // a grid of videos (ids joined by _): the computer composes them into one picture
+        const m = c.id.includes('_') ? { id: c.id, title: N(c.id.split('_').length, '', '部同时播放', 'videos at once'), stream: true, grid: true } : await api('movie?id=' + encodeURIComponent(c.id));
+        await play(m, c.t || 0);
+      } else if (['tile', 'focus', 'solo', 'mark'].includes(c.type)) {
+        const x = tileOf(c.v);
+        if (x && !G.focus && x.cell) { mark(G.tiles.indexOf(x)); if (c.type === 'tile') c.by != null ? moveBy(x, c.by, 600) : moveTile(x, c.t, 50); else if (c.type === 'focus') await focusTile(x); else if (c.type === 'solo') solo(x); }
+      } else if (c.type === 'grid') { if (G && G.focus) history.back(); }
+      else if (c.type === 'stop' && cur && G) await exitPlayer();
+      else if (c.type === 'toggle' && cur && mode === 'native') LibraryApp.nativeControl('toggle', 0);
+      else if (c.type === 'seek' && cur && mode === 'native') LibraryApp.nativeControl('seek', c.by | 0);
+      else if (c.type === 'seekTo' && cur && mode === 'native') LibraryApp.nativeControl('seekTo', Math.round(c.t));   // absolute, applied at once
+      else if (c.type === 'seekTo' && cur) seekTo(c.t);
+      else if (c.type === 'toggle' && cur) { video.paused ? video.play().catch(() => {}) : video.pause(); osd(true); }
+      else if (c.type === 'seek' && cur) { seekBy(c.by); }
+      else if (c.type === 'stop' && cur) { history.back(); }
+      if (c.type !== 'none') { setTimeout(report, 400); setTimeout(report, 1500); }
+    } catch { await new Promise(s => setTimeout(s, 5000)); }
+  }
+}
+// what is playing, every 5 s, so the phone's / PC's remote bar can show it
+function report() {
+  const more = G ? { focus: G.focus ? G.focus.id : '', solo: soloId(), tiles: G.tiles.map(x => ({ id: x.id, title: x.title, d: x.d, t: G.move && G.move.id === x.id ? G.move.to : G.focus && G.focus.id === x.id ? singlePos() : tilePos(x) })) } : {};
+  if (G && G.focus) G.focus.last = singlePos();
+  if (cur && mode === 'native') { const s = nst(); fetch('/api/cast/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cur.id, title: (cur.code ? cur.code + ' ' : '') + cur.title, t: s.t || 0, d: s.d || 0, paused: !!s.paused, ...more }) }).catch(() => {}); return; }
+  const body = cur ? { id: cur.id, title: (cur.code ? cur.code + ' ' : '') + cur.title, t: pendingSeek != null ? pendingSeek : G && !G.focus ? gridT() : video.currentTime, d: duration(), paused: video.paused && !(G && G.wait != null), ...more } : { id: '' };
+  fetch('/api/cast/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+}
+setInterval(() => { if (cur) report(); }, 3000);
+video.addEventListener('pause', report); video.addEventListener('play', report);
+// Display check: 8 s into each video, tell the computer how big the page is drawn and how big the video really is
+// (and, in the app, the TV's actual output mode and its hardware decoders), to see whether 4K reaches the screen.
+let diagTimer = 0;
+function diagLater() {
+  clearTimeout(diagTimer);
+  diagTimer = setTimeout(() => {
+    if (!cur || mode !== 'native') return;
+    let native = null; try { native = JSON.parse(LibraryApp.displayInfo()); } catch {}
+    fetch('/api/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ movie: cur.id, mode, player: nst(), native }) }).catch(() => {});
+  }, 10000);
+}
+video.addEventListener('playing', () => {
+  clearTimeout(diagTimer);
+  diagTimer = setTimeout(() => {
+    if (!cur) return;
+    const q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : {};
+    let native = null; try { native = window.LibraryApp && LibraryApp.displayInfo ? JSON.parse(LibraryApp.displayInfo()) : null; } catch {}
+    const body = { movie: cur.id, mode, videoW: video.videoWidth, videoH: video.videoHeight,
+      pageW: Math.round(innerWidth * devicePixelRatio), pageH: Math.round(innerHeight * devicePixelRatio), dpr: devicePixelRatio,
+      screenW: Math.round(screen.width * devicePixelRatio), screenH: Math.round(screen.height * devicePixelRatio),
+      frames: q.totalVideoFrames, dropped: q.droppedVideoFrames, native };
+    fetch('/api/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+  }, 8000);
+});
+
+home();
+if (window.LIBRARY_APP || /HomeReelApp\/[\d.]+ tv/.test(navigator.userAgent)) castLoop();
+</script>
+</body>
+</html>

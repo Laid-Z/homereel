@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devices · HomeReel</title>
+<script src="/lang.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#141820;--line:#303843;--text:#e8e8e8;--muted:#9fb0c3;--blue:#2f6fc7}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:1.15rem;margin:0}header .addr{margin-left:auto;color:var(--muted);font-size:.9rem}
+main{max-width:980px;margin:0 auto;padding:18px 22px 60px}
+h2{font-size:1rem;margin:26px 0 10px;color:#cfe0f5}h2 small{color:var(--muted);font-weight:normal;margin-left:8px}
+.hint{color:var(--muted);margin:0 0 12px}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:13px 16px;margin:0 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.dev.pending{border-color:#c79a3a;background:#1f1a10}
+.name{font-weight:bold;font-size:1.02rem}.meta{color:var(--muted);font-size:.86rem}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{padding:7px 14px;border:1px solid #47617e;border-radius:7px;background:#1c2635;color:var(--text);font:inherit;cursor:pointer}
+button.ok{background:#1d6b4f;border-color:#3b9c79}button.no{background:#5a2420;border-color:#93463e}
+button:hover{filter:brightness(1.15)}
+.empty{color:var(--muted);padding:12px 2px}
+.online{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf7f;margin-right:6px}
+#stop{margin-left:12px}
+.err{color:#ff9c8a}
+.tag{font-size:.75rem;font-weight:normal;margin-left:8px;padding:1px 7px;border-radius:9px;background:#26354a;color:#cfe0f5}.tag.on{background:#1d5a43}.tag.off{background:#5a2420}
+</style>
+</head>
+<body>
+<header><a href="/" style="color:#8cc4ff;text-decoration:none" data-zh="← 影片库">← Library</a><h1 data-zh="设备管理">Devices</h1><span class="addr" id="addr"></span><button id="stop" title="Stop HomeReel" data-zh-title="停止 HomeReel" data-zh="停止服务">Stop</button><button data-lang data-zh="English">中文</button></header>
+<main>
+  <p class="hint" data-zh="手机或电视连上家里的路由器后，安装并打开 HomeReel App（或在下面允许浏览器后，用浏览器打开上面的地址），就会在这里出现申请。只有你批准的设备能看影片库；撤销后它会立即失去访问。">Connect a phone or TV to your home router, then install and open the HomeReel app (or allow browsers below and open the address above). Its request appears here. Only devices you approve can see the library, and removing one shuts it out at once.</p>
+  <p class="err" id="err" hidden></p>
+  <div class="dev" style="grid-template-columns:1fr auto">
+    <div><div class="name" data-zh="安全设置">Security</div>
+      <div class="meta"><span data-zh="只有同时满足这几条的设备能看影片库：连在家里路由器下（外网和路由器转发进来的连接一律拒绝）、在这里批准过、网络硬件地址（MAC）和批准时一致">A device sees the library only if it is on your home network (anything from the internet or forwarded by the router is refused), was approved here, and still has the network hardware (MAC) address it had then</span><span id="appRule" data-zh="，并且用的是 HomeReel App">, and it uses the HomeReel app</span>.</div>
+      <div class="meta" id="appVer"></div></div>
+    <label class="meta" style="white-space:nowrap"><input type="checkbox" id="allowBrowsers"> <span data-zh="也允许浏览器访问">Also allow browsers</span></label>
+  </div>
+  <h2><span data-zh="等待批准">Waiting for approval</span><small id="pc"></small></h2><div id="pending"></div>
+  <h2><span data-zh="已授权的设备">Approved devices</span><small id="ac"></small></h2><div id="approved"></div>
+  <h2><span data-zh="已拒绝">Denied</span><small data-zh="（一天后自动清除，对方可以重新申请）">(cleared after a day; the device can ask again)</small></h2><div id="denied"></div>
+</main>
+<script>
+translatePage();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(p,body)=>{const r=await fetch('/admin/api/'+p,{method:body?'POST':'GET',headers:{'X-Library-Admin':'1','Content-Type':'application/json'},body:body&&JSON.stringify(body),cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.json();};
+const ago=t=>{if(!t)return L('never','从未');const s=(Date.now()-Date.parse(t))/1000;return s<90?L('just now','刚刚'):s<3600?N(Math.round(s/60),'minute ago','分钟前','minutes ago'):s<86400?N(Math.round(s/3600),'hour ago','小时前','hours ago'):N(Math.round(s/86400),'day ago','天前','days ago');};
+function row(d){
+  const net=[d.ip,d.mac?'MAC '+d.mac:'',d.host].filter(Boolean).join(' · ');
+  const tags=(d.tvOnline?` <span class="tag on">${L('TV online, ready to cast','电视在线，可投屏')}</span>`:'')+(!d.app?' <span class="tag'+(appOnly?' off">'+L('Browser (not allowed now)','浏览器（当前不允许）'):'">'+L('Browser','浏览器'))+'</span>':'');
+  const when=d.status==='approved'?L('Approved ','批准于 ')+new Date(d.approvedAt).toLocaleString()+L(' · last used ',' · 最近使用 ')+ago(d.lastSeen):L('Asked ','申请于 ')+ago(d.requestedAt);
+  const live=d.status==='approved'&&d.lastSeen&&Date.now()-Date.parse(d.lastSeen)<900000?`<span class="online" title="${L('Used in the last 15 minutes','最近 15 分钟内在用')}"></span>`:'';
+  const acts=d.status==='pending'?`<button class="ok" data-a="approve">${L('Approve','批准')}</button><button class="no" data-a="deny">${L('Deny','拒绝')}</button>`
+    :d.status==='approved'?`<button data-a="rename">${L('Rename','改名')}</button><button class="no" data-a="revoke">${L('Remove access','撤销授权')}</button>`
+    :`<button data-a="remove">${L('Delete entry','删除记录')}</button>`;
+  return `<div class="dev ${d.status}" data-id="${esc(d.id)}" data-name="${esc(d.name)}"><div><div class="name">${live}${esc(d.name)}${tags}</div><div class="meta">${esc(d.label)} · ${esc(net)}</div><div class="meta">${esc(when)}</div></div><div class="acts">${acts}</div></div>`;
+}
+let lastPending=0, appOnly=true;
+async function load(){
+  try{
+    const s=await api('state');$('err').hidden=true;
+    appOnly=s.settings.appOnly;$('allowBrowsers').checked=!appOnly;$('appRule').hidden=!appOnly;
+    $('appVer').textContent=s.app?L(`HomeReel app ${s.app.versionName}, built ${new Date(s.app.builtAt).toLocaleString()}. Devices with an older one are offered the update when they open the app.`,`HomeReel App 最新版本 ${s.app.versionName}（打包于 ${new Date(s.app.builtAt).toLocaleString()}）。已安装的设备打开 App 时会提示更新。`):L('The app is not on this computer yet: put homereel.apk and homereel.json into the android folder (see the README).','这台电脑上还没有 App 安装包：请把 homereel.apk 和 homereel.json 放进 android 文件夹（见 README）。');
+    $('addr').textContent=L('Phones and TVs: ','手机/电视打开：')+(s.addresses.join(L('  or  ','  或  '))||L('(no home network found)','（没有找到局域网地址）'));
+    const g=k=>s.devices.filter(d=>d.status===k);
+    const fill=(id,list,none)=>$(id).innerHTML=list.length?list.map(row).join(''):`<div class="empty">${none}</div>`;
+    fill('pending',g('pending'),L('No new requests.','没有新的申请。'));fill('approved',g('approved'),L('No devices approved yet.','还没有授权任何设备。'));fill('denied',g('denied'),L('None','无'));
+    $('pc').textContent=g('pending').length?g('pending').length:'';$('ac').textContent=g('approved').length;
+    const n=g('pending').length;document.title=(n?'('+n+') ':'')+L('Devices · HomeReel','设备管理 · HomeReel');
+    if(n>lastPending&&document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(L('HomeReel: a new device asks for access','HomeReel：有新设备申请访问'));
+    lastPending=n;
+  }catch(e){$('err').hidden=false;$('err').textContent=L('Cannot reach HomeReel ('+(e.message||e)+'). Please start it again.','连不上 HomeReel：'+(e.message||e)+'。请重新启动。');}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const card=b.closest('.dev'),id=card.dataset.id,a=b.dataset.a;
+  let body={id};
+  if(a==='approve'||a==='rename'){const n=prompt(a==='approve'?L('Name for this device:','给这台设备起个名字（可直接确定）：'):L('New name:','新的名字：'),card.dataset.name);if(n===null)return;body.name=n.trim();}
+  if(a==='revoke'&&!confirm(L('Remove access for “'+card.dataset.name+'”? It is shut out at once and has to ask again.','撤销“'+card.dataset.name+'”的授权？它将立即无法访问影片库，需要重新申请。')))return;
+  try{await api(a,body);}catch(err){alert(err.message);}load();
+});
+$('stop').addEventListener('click',async()=>{if(!confirm(L('Stop HomeReel? The library will not open on any device until you start it again. Approved devices are kept.','停止 HomeReel？电脑、手机和电视都会打不开影片库。已授权的设备会保留，下次启动后可以直接用。')))return;try{await api('stop',{});}catch{}$('err').hidden=false;$('err').textContent=L('HomeReel has stopped. Start it again when you need it.','服务已停止。需要时重新启动 HomeReel。');});
+$('allowBrowsers').addEventListener('change',async e=>{
+  if(e.target.checked&&!confirm(L('Devices without the app can then ask and watch in a browser. They still need your approval and still have to be on your home network. Allow this?','允许浏览器访问后，没装 App 的设备也能用浏览器申请和观看（仍然需要你批准，仍然只限家里网络）。确定吗？'))){e.target.checked=false;return;}
+  try{await api('settings',{appOnly:!e.target.checked});}catch(err){alert(err.message);}load();
+});
+if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+load();setInterval(load,3000);
+</script>
+</body>
+</html>
